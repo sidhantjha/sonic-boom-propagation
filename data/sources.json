@@ -1,0 +1,11 @@
+{
+  "retrieved_on": "2026-12-08",
+  "base_url": "https://lbpw-ftp.larc.nasa.gov/sbpw2/propagation/lm1021/",
+  "files": {
+    "README": {"path": "README", "bytes": 4147, "sha256": "ba3604e86fe891cda03d8b352049a980bae9697e04b22bd6ac111a7e75e53fea"},
+    "lm1021_dpp.plt": {"path": "near-field/lm1021_dpp.plt", "bytes": 78810, "sha256": "befda3fe06d990415a8269f5664db6c226ce626fae6a47ab0da3aa0347449a9d"},
+    "atmospheric_profile_1.txt": {"path": "atmospheric_profiles/atmospheric_profile_1.txt", "bytes": 792, "sha256": "9bb875793f61e4311827fe91dea9320930698f0f222004d3df79b689a85da5bf"},
+    "atmospheric_profile_2.txt": {"path": "atmospheric_profiles/atmospheric_profile_2.txt", "bytes": 788, "sha256": "8c87d7ae61520c387873fb7479f10b2ad225e25f37ab49a40852a5f04ddbd6ec"},
+    "standard_atmo.txt": {"path": "atmospheric_profiles/standard_atmo.txt", "bytes": 1238, "sha256": "3b6a4de1c042be32b7a5727cc2c3e936ea1b829dd5a6f663f9473715ce06e78d"}
+  }
+}

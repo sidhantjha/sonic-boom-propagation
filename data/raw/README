@@ -1,0 +1,73 @@
+The first test case for propagation is an aircraft concept used as an optional case (LM1021) in the 1st Sonic Boom Prediction Workshop. 
+
+The near-field dp/p cylinder is provided as X (meters) vs dp/p. The included roll angles range from [-90,90] degrees with an angular spacing of 10 degrees between each location.
+
+-----------------------------------------------------------------------------------------------------------------------------------
+Simulation Conditions for Propagation:
+
+a)	Mach number = 1.6
+b)	Cruise altitude = 16764 meters (or 55000.0 feet)
+c)	Propagation starting distance (R) from the body = 222.59 meters (or 730.3 feet)
+d)	R/L = 3.1299
+e)	Ground reflection factor = 1.9
+f)	Ground altitude for each case is the lowest altitude in the corresponding atmospheric profile
+g)	Acceleration, turn- and climb- rates are all zero
+h)	Heading (defined as degrees clockwise from East) is zero
+i)	X (East) and Y (North) components of wind represent the direction the wind is blowing toward.
+j) The ground altitude (where the propagation is supposed to stop) is the lowest value in any atmospheric profile table
+k) The roll angles are given in degrees
+
+------------------------------------------------------------------------------------------------------------------------------------
+
+For loudness calculations, the minimum sampling frequency is 48 kHz
+
+data-submittal: Details for submitting propagation results
+
+Near-field: Near-field dp/p's to be used for propagation
+
+atmospheric_profiles: The different atmospheric profiles to be used in the test cases
+
+NOTES: 
+1.	If the participant uses a non-uniform sampling during propagation, the ground signatures submitted should be resampled to a uniform distribution.
+2.	Participants can optionally include curved-earth/diffraction or other advanced effects in their results if they have such capabilities in their propagation model.
+
+--------------------------------------------------------------------------------------------------------------------------------------
+
+Required run
+1.	Extract off-body dp/p at three roll angles {-30,0,30} (with 0.0 being under-track) from the CFD cylinder and propagate them to the ground using a provided realistic atmospheric profile 1 including wind
+
+Optional runs
+1.	Extract off-body dp/p at three roll angles {-30,0,30} from the CFD cylinder and propagate them to the ground using a provided standard atmospheric profile with NO wind
+2.	Extract off-body dp/p at three roll angles {-30,0,30} from the CFD cylinder and propagate them to the ground using a provided realistic atmospheric profile 2 including wind
+3.	Extract off-body dp/p at three roll angles {-30,0,30} from the CFD cylinder and propagate them to the ground using a provided standard atmospheric profile with NO wind, except fix the relative humidity at 70% at all altitudes
+--------------------------------------------------------------------------------------------------------------------------------------
+
+Required data:
+1.	Ground signatures and sampling frequencies
+2.	The lateral cut-off angles on both sides of the carpet
+
+Optional data:
+1. Compute ground signatures corresponding to the lateral cut-off angle 
+2. Loudness metrics (PL, ASEL) corresponding to all the ground signatures being reported 
+3. Loudness convergence history
+--------------------------------------------------------------------------------------------------------------------------------------
+
+
+References:
+
+@techreport{lm1021,
+ author = {John M. Morgenstern, Michael Buonanno, and Frank Marconi},
+ title  = {Full Configuration Low Boom Model and Grids for 2014 Sonic Boom Prediction Workshop},
+ type   = {AIAA Paper},
+ number = {2013--647},
+ year   = 2013
+}
+
+@TECHREPORT{bert:gle,
+	AUTHOR = "John Morgenstern and Nicole Norstrud and Jack Sokhey and Steve Martins and Juan J. Alonso",
+	TITLE = "Advanced Concept Studies for Supersonic Commercial Transports Entering Service in the 2018 to 2020 Period",
+	YEAR = "2013",
+	TYPE = "NASA",
+	NUMBER = "CR-2013-217820",
+}
+--------------------------------------------------------------------------------------------------------------------------------------

@@ -1,0 +1,10 @@
+data/raw/** -text
+# Manifest hashes cover exact bytes across Git configurations.
+*.py -text
+requirements.txt -text
+data/sources.json -text
+results/tables/*.csv -text
+results/tables/*.json -text
+*.npz binary
+*.pdf binary
+*.png binary

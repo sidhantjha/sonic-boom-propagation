@@ -1,0 +1,47 @@
+case,metric,value,unit,source
+Cole-Hopf,observed_l2_order,0.9942502470433064,1,phase3_spatial_convergence.csv
+Traveling shock,observed_l2_order,0.9409847946001385,1,phase3_spatial_convergence.csv
+SSPRK2,observed_l2_order,2.007814135245861,1,phase3_temporal_convergence.csv
+Cole-Hopf,analytical_relative_l2_error,0.0007318394711854471,1,phase3_analytical_errors.csv
+Traveling shock,analytical_relative_l2_error,0.0026035612277391052,1,phase3_analytical_errors.csv
+LM1021 roll -30 deg,positive_pa,70.26745073777239,Pa,phase4_waveforms.npz
+LM1021 roll -30 deg,negative_pa,47.446113179773924,Pa,phase4_waveforms.npz
+LM1021 roll -30 deg,peak_to_peak_pa,117.71356391754631,Pa,phase4_waveforms.npz
+LM1021 roll -30 deg,squared_pa2_s,360.10979302869475,Pa^2 s,phase4_waveforms.npz
+LM1021 roll -30 deg,maximum_bulk_grid_change,0.46260384847607305,%,phase4_metrics.csv
+LM1021 roll 0 deg,positive_pa,71.12433463849698,Pa,phase4_waveforms.npz
+LM1021 roll 0 deg,negative_pa,47.21168419988934,Pa,phase4_waveforms.npz
+LM1021 roll 0 deg,peak_to_peak_pa,118.33601883838631,Pa,phase4_waveforms.npz
+LM1021 roll 0 deg,squared_pa2_s,415.3912874542714,Pa^2 s,phase4_waveforms.npz
+LM1021 roll 0 deg,maximum_bulk_grid_change,0.5179002604733696,%,phase4_metrics.csv
+LM1021 roll 30 deg,positive_pa,70.26745073777239,Pa,phase4_waveforms.npz
+LM1021 roll 30 deg,negative_pa,47.446113179773924,Pa,phase4_waveforms.npz
+LM1021 roll 30 deg,peak_to_peak_pa,117.71356391754631,Pa,phase4_waveforms.npz
+LM1021 roll 30 deg,squared_pa2_s,360.10979302869475,Pa^2 s,phase4_waveforms.npz
+LM1021 roll 30 deg,maximum_bulk_grid_change,0.46260384847607305,%,phase4_metrics.csv
+D32,positive_pa,72.01791122888562,Pa,phase5_waveforms.npz
+D32,positive_pa_reduction,-1.2563584530251446,%,phase5_verification.csv
+D32,positive_pa_grid_allowance,0.25205206593509194,percentage points,phase5_verification.csv
+D32,negative_pa,39.7097951359697,Pa,phase5_waveforms.npz
+D32,negative_pa_reduction,15.889899271878178,%,phase5_verification.csv
+D32,negative_pa_grid_allowance,0.832755804662327,percentage points,phase5_verification.csv
+D32,peak_to_peak_pa,111.72770636485532,Pa,phase5_waveforms.npz
+D32,peak_to_peak_pa_reduction,5.584362680441431,%,phase5_verification.csv
+D32,peak_to_peak_pa_grid_allowance,0.4837313280532952,percentage points,phase5_verification.csv
+D32,squared_pa2_s,419.24905831832535,Pa^2 s,phase5_waveforms.npz
+D32,squared_pa2_s_reduction,-0.9287076981552665,%,phase5_verification.csv
+D32,squared_pa2_s_grid_allowance,0.2822798616227564,percentage points,phase5_verification.csv
+D32,maximum_bulk_grid_change,0.5702101971696294,%,phase5_verification.csv
+D21,positive_pa,69.55578412878658,Pa,phase5_waveforms.npz
+D21,positive_pa_reduction,2.20536405392451,%,phase5_verification.csv
+D21,positive_pa_grid_allowance,0.26247216348954067,percentage points,phase5_verification.csv
+D21,negative_pa,42.57326940432094,Pa,phase5_waveforms.npz
+D21,negative_pa_reduction,9.824717915018319,%,phase5_verification.csv
+D21,negative_pa_grid_allowance,0.7353720421360396,percentage points,phase5_verification.csv
+D21,peak_to_peak_pa,112.12905353310752,Pa,phase5_waveforms.npz
+D21,peak_to_peak_pa_reduction,5.245203756394537,%,phase5_verification.csv
+D21,peak_to_peak_pa_grid_allowance,0.4511416822715882,percentage points,phase5_verification.csv
+D21,squared_pa2_s,404.8904464855572,Pa^2 s,phase5_waveforms.npz
+D21,squared_pa2_s_reduction,2.5279396284569495,%,phase5_verification.csv
+D21,squared_pa2_s_grid_allowance,0.25401436487796414,percentage points,phase5_verification.csv
+D21,maximum_bulk_grid_change,0.46286109329940484,%,phase5_verification.csv

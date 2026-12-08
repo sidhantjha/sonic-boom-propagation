@@ -1,0 +1,15 @@
+__pycache__/
+*.py[cod]
+.pytest_cache/
+results/tables/.phase5_cache/
+/.project-build-*/
+.venv/
+venv/
+.conda/
+.vscode/
+.idea/
+*.tmp
+*.swp
+*~
+Thumbs.db
+.DS_Store
