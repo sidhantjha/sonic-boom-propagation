@@ -296,7 +296,11 @@ def validate(phase3):
         x, u, shift = opt.shaped_waveform(source, designs[key])
         require(np.all(np.diff(x) > 0) and np.array_equal(np.sign(u), np.sign(source[1])),
                 f"{key} changes source knot ordering or signs")
-        require(np.array_equal(np.column_stack([x, u]), [[r["xi"], r["u"]] for r in initial[key]]),
+        knots = np.column_stack([x, u])
+        saved = np.asarray([[r["xi"], r["u"]] for r in initial[key]])
+        # Allow a few rounding errors in order-one nondimensional knots, even near zero.
+        require(saved.shape == knots.shape and
+                np.allclose(saved, knots, rtol=0, atol=8 * np.finfo(float).eps),
                 f"{key} saved knot array disagrees with its design")
         checks = opt.constraints(source, x, u, shift)
         require(all(np.isclose(row[k], v, rtol=1e-12, atol=1e-14) for k, v in checks.items()),

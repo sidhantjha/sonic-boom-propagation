@@ -1,0 +1,109 @@
+% AE 370 lecture notes were unavailable. Course alignment remains unverified.
+\section{Numerical method}\label{sec:method}
+The marching variable is distance $\sigma$ and the grid coordinate is
+retarded time $\xi$. With $f(u)=-u^2/2$, the characteristic speed
+$f'(u)=-u$ sends positive pressure toward smaller $\xi$. Thus the two
+sides of a rising transition approach one another. To track the pressure
+range through this steepening, the solver uses a shared conservative flux
+and controls oscillations with dissipation. The price is a tendency toward
+broader fronts, which motivates a separate resolution test for slopes.
+
+\subsection{From the balance law to a nodal update}
+Let $\xi_j=-3+jh$, $h=10/N$, $0\le j\le N$, and let $U_j$ approximate
+$u(\xi_j,\sigma)$. Integration of $u_\sigma+(f-\nu u_\xi)_\xi=0$ over
+a width $h$ centered on an interior node gives the incoming minus
+outgoing flux divided by $h$ for the rate of change of the cell average.
+Represent that average by the midpoint value (an $O(h^2)$ difference
+for smooth data). With constant left and right states, use a Rusanov
+flux~\cite{method-rusanov} with one global speed $a$ per stage and a
+centered secant for the diffusive flux:
+\begin{align}
+ G_{j+1/2}(U;a)&=-\tfrac14(U_j^2+U_{j+1}^2)
+ -\left(\tfrac a2+\tfrac{\nu}{h}\right)(U_{j+1}-U_j),\\
+ L_j(U;a)&=\frac{G_{j-1/2}-G_{j+1/2}}{h}
+ =-\frac{f(U_{j+1})-f(U_{j-1})}{2h}
+ +\left(\nu+\frac{ah}{2}\right)
+ \frac{U_{j+1}-2U_j+U_{j-1}}{h^2}.\label{eq:method-space}
+\end{align}
+The speed bounds $|f'|$ between adjacent states. The default is
+$a=\max_j|U_j|$. Equal states give exactly $f(U_j)$ and adjacent
+updates use the same face value with opposite signs. No nonlinear
+interface solve is needed.
+
+\subsection{Marching and stability}
+Write $k=\sigma_{n+1}-\sigma_n$. Let $B_s$ set both endpoints to
+the prescribed traces at $s$, leaving the interior unchanged. For
+LM1021 these traces vanish. Periodic tests wrap the flux indices,
+omit the repeated endpoint and take $B_s$ as the identity. The two
+strong stability preserving Runge--Kutta stages~\cite{method-ssprk} are
+\begin{align}
+ V &= B_{\sigma_{n+1}}\bigl[U^n+kL(U^n;a_n)\bigr],\\
+ U^{n+1}&=B_{\sigma_{n+1}}\bigl[\tfrac12 U^n+
+                 \tfrac12\{V+kL(V;a_V)\}\bigr].
+\end{align}
+The second residual sees the new traces. Applying $B$ again prevents
+the average from mixing old and new endpoint values.
+
+For the forward Euler update, freeze $a$ at its stage value and write $H_j=U_j+kL_j$, $C=ak/h$,
+$r=\nu k/h^2$. Differentiation of~\eqref{eq:method-space} gives
+\[
+ \frac{\partial H_j}{\partial U_j}=1-C-2r,\qquad
+ \frac{\partial H_j}{\partial U_{j\pm1}}=
+ r+\frac{k}{2h}\bigl(a\mp f'(U_{j\pm1})\bigr).
+\]
+On the stage range all three derivatives are nonnegative if
+$C+2r\le1$. Comparing with the two constant states at the extrema
+using this same $a$ bounds the update between them. This argument
+applies separately to each stage, even when $a$ changes. The final
+convex average preserves the bound extended to include imposed traces.
+Separate limits on $C$ and $2r$ would let their sum exceed one.
+The implementation reserves a margin by requiring
+\[
+ k\left(\frac{a}{h}+\frac{2\nu}{h^2}\right)\le0.8 .
+\]
+
+\subsection{Consistency and cost}
+Taylor expansion of the centered differences about $\xi_j$ yields
+\[
+ L_j-u_\sigma=\underbrace{\tfrac12 ah}_{\nu_{\rm num}}u_{\xi\xi}
+ +h^2\left(\tfrac{\nu}{12}u_{\xi\xi\xi\xi}
+ -\tfrac16\partial_\xi^3 f(u)\right)+O(h^3).
+\]
+The effective diffusion stencil is second order. The added viscosity
+makes the spatial residual first order for bounded nonzero $a$.
+Its ratio to $\nu$ measures smoothing in smooth regions and varies
+with the stage maximum. This expansion cannot predict the thickness
+of an unresolved front.
+
+After eliminating prescribed endpoints, write $U'=F(\sigma,U)$.
+For a smooth fixed-grid operator, expanding the second residual gives
+$F(\sigma+k,U+kF)=F+k(F_\sigma+F_U F)+O(k^2)$.
+The averaged step therefore agrees with the exact expansion through
+$k^2 U''/2$. Its local defect is $O(k^3)$ and stable accumulation
+gives $O(k^2)$ global error. Here $F_U$ is the Jacobian of the spatial residual. The expected smooth error is consequently
+$O(h+k^2)$, subject to stability and compatible traces. The fixed-speed
+test isolates this rate without switches in the maximizing node.
+
+\paragraph{Algorithm.}
+The implementation in \texttt{src/solver.py} advances the arrays directly.
+\begin{enumerate}
+\item Sample the padded, piecewise linear source on the uniform grid.
+Check initial endpoint compatibility and sort the distinct output planes,
+including the final plane.
+\item Until the next plane is reached, cap the stable step by the remaining
+distance and any study cap. Without a cap, split a remainder up to
+10\% over the limit in half to avoid a tiny last step. Include the proposed endpoint magnitudes
+in the stability bound and shorten and retry if necessary.
+\item Compute $V$, recompute the speed from $V$ (or use the fixed study
+bound), check stability again and complete the step. Reject nonfinite
+states. Record the step extrema and maximum stability number.
+\item Save the state at the plane and repeat for the remaining planes.
+\end{enumerate}
+For $M$ steps and $P$ saved planes, the two residual evaluations
+per step each take $O(N)$ operations. This gives $O(MN)$ marching work,
+$O(N)$ working storage and $O(PN)$ output storage. At fixed distance,
+halving $h$ costs roughly four times as much in the advection limit
+and eight times as much in the diffusion limit. For example, the
+under-track baseline required 30,355 and 114,415 steps at 32,769 and
+65,537 nodes. This cost favors screening many designs on coarser grids
+and repeating only shortlisted comparisons at production resolution.
