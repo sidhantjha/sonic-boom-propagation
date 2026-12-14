@@ -22,6 +22,7 @@ Create the environment only if needed. Use `python run_all.py --force` in that e
 | `studies/`, `check_*.py` | Verification, grid studies, optimization, figures and validation |
 | `run_all.py` | Complete build and validation entry point |
 | [Project reference](docs/PROJECT.md) | Derivations, engineering results, report guidance and rubric evidence |
+| [Teammate handoff](docs/TEAM_HANDOFF.md) | Course assignment, review logs, report draft and portable Agent 1/2 prompts |
 | [Results index](results/README.md) | Figures, data arrays, tables, manifests and [machine-readable summary](results/tables/summary.csv) |
 
 The reported pressures apply to a prescribed homogeneous model path. The waveform modifications are idealized, and effective viscosity is uncalibrated. Ground-level predictions, loudness and aircraft geometry changes are outside the study. Unresolved fronts and the low-viscosity case remain supplementary diagnostics.

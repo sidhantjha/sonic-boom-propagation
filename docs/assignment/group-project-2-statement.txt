@@ -1,0 +1,119 @@
+PAGE 1
+AE 370 · Aerospace Numerical Methods · Fall 2026
+Project 2: A numerical method for an initial boundary value
+problem
+In this project, you will work with a small group of peers to select an engineering-relevant initial
+boundary value problem (IBVP), decide on an appropriate numerical method to solve that problem,
+and perform systematic studies that let you explore something that excites you about the IBVP that
+you’ve chosen.
+Your project grade will be based on an evaluation of a technical report that you submit. Your report
+should be typeset in LATEX, and your submission should be the.pdfoutput of that document. The
+grade will be based on the following components. You have freedom in what report structure you
+choose, but may wish to adopt a report structure that mirrors the evaluation criteria below.
+Evaluation
+1. The premise 22 pts
+Create an AE-relevant technical premise that excites you. Specifically, you should develop
+a prompt or question/set of questions that you are excited to answer. You have significant
+autonomy in what premise you pursue, but make sure that resolving that premise/addressing
+the questions you pose requiresnumerically solving an initial boundary value problem . Start
+by framing the premise or question that motivates you, and explain why addressing it will
+require studying an IBVP. Present the IBVP clearly, as it pertains to your premise, and explain
+why numerical methods are needed to address your prompt (for example—if the IBVP has an
+analytical solution, it is unlikely you have chosen the right premise). Be sure that your premise
+is conveyed clearly in words as well as any necessary mathematics to define the IBVP and the
+problem parameters that your investigation depends on, including which parameter ranges are
+relevant to your questions.
+Be thoughtful about your choice of IBVP.Since you already covered the heat equation in
+your individual project, do not choose it unless you pursue significant extensions to what a
+typicalindividualprojectoutputwouldhavelookedlike. TheEuler–Bernoullibeamequation
+could be interesting but has more spatial derivatives than you are used to dealing with. A
+nonlinear IBVP could introduce complexities beyond the purely linear cases we’ve considered.
+Extensions of IBVPs to higher spatial dimensions could be interesting, but that added spatial
+dimension adds significant additional complexity. A key part of this first component is an
+iterative process where you give your group structured space to explore problems that excite
+you, find intractable challenges, scope down, change which IBVP you are considering, and so
+on. Finding an ambitious but doable problem should take time and struggle. Embrace that!
+2. The method 22 pts
+Presentanumericalmethodthatisappropriatetostudythequestionsthatyou’veaskedofyour
+IBVP. Your presentation will be evaluated based on (i) your justification for why the method
+is appropriate to address the questions you want to probe, using accuracy, stability, and cost
+1
+
+PAGE 2
+AE 370 · Fall 2026 Project 2
+considerations;(ii)yourmathematicalderivationofthemethod,includingitserrorandstability
+properties; (iii) an algorithmic summary of how the method computes the numerical solution
+as a function of space and time. Derive the method in the framework and language of the
+course: a derivation that bypasses that framework will lose points. Generative AI is welcome
+for exploring methods, as long as you recast what you find in the framework we’ve built over
+the semester.
+3. Correct implementation 22 pts
+Demonstrate a correct implementation of the method. Implement the method yourselves, from
+scratch: do not call an outside time integrator such asscipy.integrate.solve_ivp, or a package
+that carries out the method of lines for you, to advance the solution. (You can, as usual, call an
+outside solver for the algebraic equations your method yields at each time step—for example
+scipy.sparse.linalg.spsolve for a linear system, orscipy.optimize.fsolve for a nonlinear one.)
+Your full code is part of the submission (see the Reproducibility section below), so be sure to
+adhere to this requirement. The demonstration should have two elements:
+(i) Error studies that show your method converges at the expected rates in space and in time,
+and that it converges to the solution of the correct equations. A convergence study against
+a solution computed on a very fine grid with a very smallΔ𝑡 confirms the rates, but not
+that the answer is right: a mistake in the equations converges just as cleanly. To confirm
+the answer, compare against something you know independently—for example, an exact
+solution of a special case of your problem (a limit in which the IBVP becomes linear, or in
+which a term drops out), a manufactured solution, a conservation law your system must
+satisfy, or published data.
+(ii) An evaluation of which simulation parameters (e.g., grid spacingΔ𝑥 and time step size
+Δ𝑡) your method needs to use so that you can accurately study the problem of interest.
+4. Results 22 pts
+Present results that meaningfully address the question you ask. The results should utilize
+professional, concise text along with clear companion figures that get at the heart of the
+questions you pose in part 1. Be thoughtful about these results! Raw results that plot your
+solution at various time instances are rarely the most direct way of addressing the specific
+questions you posed.
+5. Contributions 6 pts
+A summary description of everyone’s roles in the project. These summary descriptions should
+provide a rough estimate of the percentage of the project that each group member contributed.
+There is flexibility in how the group structure is set up. Everyone can work equally on every
+partoftheproject,oryoucanprovideteamleadsforthingslikedefiningtheproblemstatement,
+picking and justifying the method, coding the method, etc. A few essential elements of the
+group contribution plan:
+(i) Each student must contribute meaningfully to at least one of the rubric items (1)–(4). That
+is, it is insufficient to contribute nothing to rubric items (1)–(4), but to try to “offload”
+this by coordinating everyone (on Discord, say) and being responsible for the final group
+writeup. Those latter elements are important and worth mentioning in the summary
+A numerical method for an initial boundary value problem 2
+
+PAGE 3
+AE 370 · Fall 2026 Project 2
+descriptions, but are insufficient unto themselves for full credit on the group project.
+Insufficient demonstration of contribution to at least one of the rubric items (1)–(4) could
+lead to point deductions from the nominal group grade.
+(ii) The estimated percentage of the member contribution to the project must be meaningful.
+It is not essential that everyone’s percentages are identical, but noticeable discrepancies in
+percentages could lead to point deductions from the nominal group grade.
+6. Reproducibility 6 pts
+You should provide a link to your code that contains the full version of the code, including
+whatever is needed to run the convergence tests and generate any results that you use in your
+report. Forfullcredit,thecodemustbewellorganized,ideallydistinguishingbetweenthecode
+that implements the numerical method (perhaps as a function that time marches the solution),
+andtheothercodesthatperformconvergencetestsandgenerateresults. Codethatishostedas
+a well-constructed repository on GitHub can be awarded up to 3 bonus points on the group
+project grade.
+T otal: 100 points, plus up to 3 bonus points
+Weight. The group portion of Project 2 is worth 17.5% of your semester grade, and Group
+Project 1 is worth 15%. If your Group Project 2 grade is higher than your Group Project 1
+grade, the weights shift toward Project 2: Group Project 1 becomes 7.5% and Group Project 2
+becomes 25%.
+Between the significant weight of the project, the ability to leverage multiple teammates in
+creating your report, and the added time you will have to complete it, I am looking for you to
+go well beyond what is expected from a homework submission, and take ownership of your
+work on this project. Going “beyond what is expected” will mean different things to different
+people. I want to build in flexibility for that “above and beyond” component to be driven by
+something you’re passionate about. Just be sure to work hard and have fun!
+Generative AI. As always, use of generative AI is welcome. If you use generative AI, be sure to
+give an overview of how you used it in an Acknowledgments section. The overview need not
+be detailed, but it should give a clear picture of how generative AI was used throughout the
+project, from ideation to method selection and justification, to implementing and testing the
+code, to generating figures and results.
+A numerical method for an initial boundary value problem 3

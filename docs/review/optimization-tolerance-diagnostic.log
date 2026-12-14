@@ -1,0 +1,18 @@
+DIAGNOSTIC ONLY: source-knot equality uses absolute tolerance 1e-14 in memory; repository file unchanged.
+  5 sizes and SHA-256 digests match the archive manifest
+PASS 01 NASA source integrity
+Full study generated 2026-12-08T22:03:52.518034+00:00 in 91.18 s (Python 3.11.18, NumPy 2.4.6).
+Roll -30°: bulk 0.463%, front 6.782% (unresolved)
+Roll +0°: bulk 0.518%, front 6.839% (unresolved)
+Roll +30°: bulk 0.463%, front 6.782% (unresolved)
+PASS 02 Phase 3 and Phase 4 compatibility
+PASS 04 Waveform parameterization and exact segment integrals
+PASS 05 Initial constraints: 52/75 feasible designs
+PASS 06 Finite stable propagation and input sampling on 125 configurations
+PASS 07 Shape, spacing, distance and viscosity sensitivity; ν=0.002 grid gap 0.772%
+PASS 03 Original source and propagated Phase 4 baseline reproduced from saved arrays
+PASS 08 Search objective and four bulk metrics recomputed at 24 saved planes
+PASS 09 Final grid qualification: D32 0.570%, D21 0.463%
+PASS 10 Aligned enlarged-domain comparisons and negligible fine-grid edge amplitudes
+PASS 11 D32: +5.584% peak-to-peak change as reduction, 0.484 percentage-point grid allowance (resolved reduction)
+PASS 12 Six CSVs, waveform arrays, fourteen figures, and provenance verified

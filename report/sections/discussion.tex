@@ -1,0 +1,63 @@
+\clearpage
+\section{What determines the preferred design}
+\begin{center}\setlength{\unitlength}{1pt}\footnotesize
+\begin{picture}(450,147)
+\put(85,136){\makebox(0,0){\bfseries Original}}
+\linethickness{0.3pt}
+\put(27,28){\line(0,1){100}}
+\put(27,68){\line(1,0){117}}
+\put(24,30){\makebox(0,0)[r]{$-50$}}
+\put(24,68){\makebox(0,0)[r]{$0$}}
+\put(24,105){\makebox(0,0)[r]{$50$}}
+\put(40,20){\makebox(0,0){0}}
+\put(92,20){\makebox(0,0){200}}
+\put(144,20){\makebox(0,0){400}}
+\linethickness{0.9pt}\polyline(27.00,68.00)(33.39,68.01)(33.67,68.17)(33.82,68.71)(34.10,76.80)(34.50,116.13)(34.65,120.26)(34.91,121.34)(37.10,119.19)(37.85,119.02)(39.17,119.44)(39.78,119.41)(40.55,118.92)(41.48,117.82)(71.45,69.74)(87.03,45.21)(88.44,43.35)(89.42,42.58)(90.15,42.57)(91.78,43.47)(92.33,43.36)(92.93,42.91)(94.38,41.09)(100.07,32.62)(100.31,32.65)(100.50,33.05)(100.80,35.08)(101.77,51.49)(102.09,53.17)(102.62,53.97)(124.96,66.02)(128.04,67.46)(131.27,67.97)(144.00,68.00)
+\put(235,136){\makebox(0,0){\bfseries D32}}
+\linethickness{0.3pt}
+\put(177,28){\line(0,1){100}}
+\put(177,68){\line(1,0){117}}
+\put(174,30){\makebox(0,0)[r]{$-50$}}
+\put(174,68){\makebox(0,0)[r]{$0$}}
+\put(174,105){\makebox(0,0)[r]{$50$}}
+\put(190,20){\makebox(0,0){0}}
+\put(242,20){\makebox(0,0){200}}
+\put(294,20){\makebox(0,0){400}}
+\linethickness{0.9pt}\polyline(177.00,68.00)(183.31,68.01)(183.59,68.17)(183.74,68.73)(184.01,76.89)(184.40,116.65)(184.55,120.91)(184.81,122.01)(186.20,120.57)(186.97,120.07)(187.63,120.02)(188.99,120.44)(189.70,120.27)(191.54,118.21)(234.69,48.78)(238.18,43.39)(239.65,41.82)(240.40,41.85)(241.91,43.69)(242.75,43.84)(243.85,42.84)(246.89,38.76)(247.45,38.29)(247.87,38.26)(248.27,38.77)(248.63,39.93)(249.93,47.36)(250.76,49.11)(253.41,50.26)(254.97,51.20)(276.61,66.39)(278.67,67.47)(280.71,67.92)(294.00,68.00)
+\put(385,136){\makebox(0,0){\bfseries D21}}
+\linethickness{0.3pt}
+\put(327,28){\line(0,1){100}}
+\put(327,68){\line(1,0){117}}
+\put(324,30){\makebox(0,0)[r]{$-50$}}
+\put(324,68){\makebox(0,0)[r]{$0$}}
+\put(324,105){\makebox(0,0)[r]{$50$}}
+\put(340,20){\makebox(0,0){0}}
+\put(392,20){\makebox(0,0){200}}
+\put(444,20){\makebox(0,0){400}}
+\linethickness{0.9pt}\polyline(327.00,68.00)(333.15,68.01)(333.43,68.17)(333.59,68.73)(333.87,76.69)(334.27,115.08)(334.43,119.16)(334.68,120.17)(337.03,117.76)(337.80,117.68)(339.13,118.46)(339.76,118.53)(340.58,118.02)(341.64,116.74)(376.87,62.93)(389.54,44.32)(390.52,43.38)(391.19,43.45)(391.71,44.37)(392.92,47.95)(393.37,48.44)(393.91,48.36)(395.20,46.97)(402.03,37.40)(403.19,36.11)(403.46,36.11)(403.68,36.43)(404.03,38.16)(405.15,51.61)(405.50,53.04)(406.03,53.77)(431.57,67.35)(434.69,67.96)(444.00,68.00)
+\put(225,5){\makebox(0,0){Retarded time (ms)}}
+\end{picture}
+\captionof{figure}{Pressure in Pa at 5.186 km on identical axes. The fine grid histories show a shallower trough for D32 and a later trough for D21.}\label{waves}
+\end{center}
+D32 redistributes negative pressure. Its initial integrated negative magnitude rises from 3.993 to 4.106 Pa\,s even as its deepest expansion weakens. Since the characteristic speed is $-u$, a weaker negative excursion moves more slowly toward later retarded time. Figure~\ref{waves} shows the final D32 minimum at 222 ms, earlier than the original at 231 ms. D21 reaches its minimum at 244 ms and lowers both peak magnitudes.
+
+For zero endpoint pressure, multiplying the model by $u$ and integrating gives
+\[
+ \frac{d}{d\sigma}\int u^2\,d\xi=-2\nu\int u_\xi^2\,d\xi .
+\]
+The gradient history therefore matters even when sources start with equal $J$. D32 retains more squared pressure than the original. Its lower range comes with a 3.858 Pa$^2$\,s penalty. Rusanov diffusion also removes squared pressure, so the computed loss includes numerical dissipation.
+
+\heading{What refinement can distinguish}
+Let $\delta_i=|R_{i,65537}-R_{i,32769}|$. A difference between designs $i$ and $j$ counts as resolved only if it exceeds $2(\delta_i+\delta_j)$. This test measures sensitivity to the last grid refinement.
+
+{\centering\small
+\begin{tabular}{lrrrl}
+Comparison & Gap (Pa) & $\delta_i+\delta_j$ (Pa) & Twice sum (Pa) & Resolved\\
+Original and D32 &6.608&0.572&1.145&Yes\\
+Original and D21 &6.207&0.534&1.068&Yes\\
+D21 and D32 &0.401&0.565&1.131&No
+\end{tabular}\par}
+Both improvements exceed the thresholds. The finalist gap falls below even one combined allowance. This is a grid sensitivity check. It gives no statistical confidence interval or guarantee of a global optimum.
+
+\heading{Limits of the comparison}
+The original undertrack front diagnostics changed by up to 6.839\%, above the 5\% target. Gradient and width estimates remain qualitative. At $\nu=0.0001$ even the bulk change reached 1.403\% in the resolution study. Sparse tail samples and the assumed reference pressure add input uncertainty. Effective viscosity lacks an atmospheric calibration. The plane model omits spreading, stratification, wind, turbulence, molecular relaxation and reflection. Mapping source knots to aircraft geometry and predicting ground loudness require further evidence.

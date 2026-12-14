@@ -1,0 +1,193 @@
+Running -m studies.audit --check
+Matplotlib is building the font cache; this may take a moment.
+PASS independent convergence fits, pressure quadrature, mitigation arithmetic and project inventory
+  24.25 s, exit 0
+Running check_setup.py
+  Python 3.11.18 from /private/tmp/sonic-review/venv
+PASS 01 Conda environment and Python version
+  numpy 2.4.6, scipy 1.17.1, matplotlib 3.11.2
+PASS 02 Scientific dependency imports
+PASS 03 Repository directories
+PASS 04 NASA source files
+  5 sizes and SHA-256 digests match the archive manifest
+PASS 05 Raw data integrity
+PASS 13 Project module import
+PASS 06 Near-field pressure parsing
+  19 rolls, -90 to +90 degrees by 10; -30, 0 and +30 available
+PASS 07 Roll-angle coverage
+PASS 11 Atmospheric profile parsing
+PASS 08 Finite numerical values
+  X increases without duplicates. Spacing across zones: 0.4541455 to 72.604761 m
+  WARNING: 19 zones have nonuniform spacing; original X retained
+PASS 09 Coordinate ordering, duplicates and spacing
+  Roll (deg)  Samples          X range (m)              dp/p range
+         -90      186   273.0424161 to  498.0535338  -0.012124 to +0.008396
+         -80      189   273.0424161 to  499.9620119  -0.012262 to +0.008971
+         -70      193   273.0424161 to  502.5073604  -0.012953 to +0.009561
+         -60      198   273.0424161 to  505.6885123  -0.013517 to +0.009961
+         -50      200   273.0424161 to  506.9606533  -0.013235 to +0.010267
+         -40      202   273.0424161 to  508.2333274  -0.013446 to +0.010191
+         -30      198   273.0424161 to  505.6885123  -0.013243 to +0.009900
+         -20      198   273.0424161 to  505.6885123  -0.011104 to +0.009319
+         -10      199   273.0424161 to  506.3243162  -0.007500 to +0.011762
+          +0      199   273.0424161 to  506.3243162  -0.008733 to +0.014001
+         +10      199   273.0424161 to  506.3243162  -0.007500 to +0.011762
+         +20      198   273.0424161 to  505.6885123  -0.011104 to +0.009319
+         +30      198   273.0424161 to  505.6885123  -0.013243 to +0.009900
+         +40      202   273.0424161 to  508.2333274  -0.013446 to +0.010191
+         +50      200   273.0424161 to  506.9606533  -0.013235 to +0.010267
+         +60      198   273.0424161 to  505.6885123  -0.013517 to +0.009961
+         +70      193   273.0424161 to  502.5073604  -0.012953 to +0.009561
+         +80      189   273.0424161 to  499.9620119  -0.012262 to +0.008971
+         +90      186   273.0424161 to  498.0535338  -0.012124 to +0.008396
+  Total: 3725 two-column samples
+PASS 10 Pressure extrema and sample counts
+  atmospheric_profile_1.txt, Atmospheric profile: 16 rows, 214 to 30680 m
+    Altitude (m), Temperature (K), X-Wind (m/s), Y-Wind (m/s), RH (%), Pressure (Pa)
+    Temperature: 215.25 to 267.05 K
+    X-Wind: -7.58489 to 38.506 m/s
+    Y-Wind: -12.6 to 29.3473 m/s
+    RH: 0.794921 to 97.7341 %
+    Pressure: 1000 to 98300 Pa
+  atmospheric_profile_2.txt, Atmospheric profile: 16 rows, 214 to 30740 m
+    Altitude (m), Temperature (K), X-Wind (m/s), Y-Wind (m/s), RH (%), Pressure (Pa)
+    Temperature: 214.85 to 263.65 K
+    X-Wind: -5.28275 to 42.514 m/s
+    Y-Wind: -29.7686 to 2.6844 m/s
+    RH: 0.819461 to 61.6523 %
+    Pressure: 1000 to 100000 Pa
+  standard_atmo.txt, TEMPERATURE and PRESSURE PROFILE: 8 rows, 0 to 84852 m
+    Altitude (m), Temperature (K), Pressure (Pa)
+    Temperature: 186.946 to 288.15 K
+    Pressure: 0.38 to 101325 Pa
+  standard_atmo.txt, RELATIVE HUMIDITY PROFILE: 69 rows, 0 to 47000 m
+    Altitude (m), RH (%)
+    RH: 5.01 to 77.66 %
+PASS 12 Atmospheric columns, units, coverage and consistency
+  results/figures/phase0_undertrack_signature.png
+  results/figures/phase0_roll_signatures.png
+  results/figures/phase0_atmospheric_profiles.png
+PASS 14 Diagnostic figure generation
+Phase 0 validation: 14/14 passed
+  1.91 s, exit 0
+Running check_model.py
+  5 sizes and SHA-256 digests match the archive manifest
+PASS 01 NASA archive integrity
+PASS 02 Project module imports
+  At 16764 m: T=216.650200 K, p0=9150.585866 Pa, rho0=0.147139038 kg/m^3, c0=295.069630 m/s
+PASS 03 Reference atmosphere
+  L=71.117288 m, U=472.111408 m/s, T*=0.150636665 s, P*=91.505859 Pa, S*=5185.635590 m
+  beta=1.2, A=3.1745326e-07 s/(Pa m), D_eff=4.3758194e-09 s^2/m at nu=0.001
+PASS 04 Physical scales and unit identities
+  Roll -30: X=273.042416 to 505.688512 m maps to 0.492778 s
+  Roll +0: X=273.042416 to 506.324316 m maps to 0.494125 s
+  Roll +30: X=273.042416 to 505.688512 m maps to 0.492778 s
+  Model assumption: frozen axial cut in steady still air.
+PASS 05 Coordinate transformation
+  Roll -30: -121.181209 to 90.590800 Pa
+  Roll +0: -79.912066 to 128.117353 Pa
+  Roll +30: -121.181209 to 90.590800 Pa
+  Model assumption: standard cruise pressure is the homogeneous reference.
+PASS 06 Pressure scaling and inverse
+  Common pressure, time and distance scales checked for 3 rolls
+PASS 07 Nondimensionalization round trips
+  8193 nodes on [-3, 7], delta xi=0.00122070312
+PASS 08 Uniform grid
+  3 finite initial conditions on increasing grids
+PASS 09 Ordered finite initial data
+  Roll -30: peak changes -0.0324% / -0.4489%, squared integral 453.329256 Pa^2 s, change -0.0156%, ramp alone +3.71e-08%
+  Roll +0: peak changes -1.2318% / -0.2720%, squared integral 487.886100 Pa^2 s, change -0.0140%, ramp alone +2.22e-14%
+  Roll +30: peak changes -0.0324% / -0.4489%, squared integral 453.329256 Pa^2 s, change -0.0156%, ramp alone +3.71e-08%
+PASS 10 Interpolation accuracy and no overshoot
+  Roll -30: minimum padding 2.990000; screening margin 2.000100
+  Roll +0: minimum padding 2.990000; screening margin 2.000100
+  Roll +30: minimum padding 2.990000; screening margin 2.000100
+PASS 11 Boundary compatibility and initial padding
+  Delta sigma: advection=0.00087186853, diffusion=0.00074505806, combined=0.00032139625
+  C=0.368629, r=0.215685, C+2r=0.800000, dimensional step=1.666644 m
+PASS 12 Stability step estimates
+  results/figures/phase1_initial_condition.png
+  results/figures/phase1_nondimensional_waveform.png
+  results/figures/phase1_grid_resolution.png
+PASS 13 Diagnostic figures
+Phase 1 validation: 13/13 passed
+  0.60 s, exit 0
+Running check_solver.py
+  5 sizes and SHA-256 digests match the archive manifest
+  Phase 1 input interface: 0 steps, 0.002 s, k=0 to 0, max C+2r=0
+  NASA checksums match and the 8193-node Phase 1 input is accepted
+PASS 01 Imports and Phase 0/1 compatibility
+  Constant: 27 steps, 0.001 s, k=0.0011429 to 0.0045714, max C+2r=0.8
+PASS 02 Periodic constant preservation
+  Zero, nu=0: 1 steps, 0.000 s, k=0.12 to 0.12, max C+2r=0
+  Zero, nu=0.03: 23 steps, 0.000 s, k=0.0026667 to 0.0053333, max C+2r=0.8
+PASS 03 Zero solution and zero-rate step
+  Pulse +1: 16 steps, 0.000 s, k=0.0069667 to 0.016401, max C+2r=0.8
+  Centroid shift for sign +1: -0.09329152
+  Pulse -1: 16 steps, 0.000 s, k=0.0069667 to 0.016401, max C+2r=0.8
+  Centroid shift for sign -1: +0.09329152
+PASS 04 Positive moves left and negative moves right
+  One prescribed-boundary step: 1 steps, 0.000 s, k=0.1 to 0.1, max C+2r=0.104
+  Interior value 0.362220800000; independent stage calculation 0.362220800000
+  Increasing boundary speed: 6 steps, 0.000 s, k=0.024497 to 0.1, max C+2r=0.8
+  Zero Dirichlet stages: 2 steps, 0.000 s, k=0.05 to 0.05, max C+2r=0.052
+PASS 05 Boundary conditions at integration stages
+  Periodic conservation: 600 steps, 0.013 s, k=0.00034612 to 0.0012789, max C+2r=0.8
+  Max mass drift / initial L1 mass: 2.6309e-16
+PASS 06 Periodic mass conservation
+  Squared integral 0.926769833 to 0.879206811; largest relative increment -0.00126825
+PASS 07 Non-increasing periodic squared integral at sampled planes
+  Requested output planes: 41 steps, 0.001 s, k=0.0019527 to 0.0036411, max C+2r=0.8
+  Independent output prefix: 39 steps, 0.001 s, k=0.0019527 to 0.0036411, max C+2r=0.8
+  Exact requested coordinates including final: [0, 0.033, 0.137, 0.14, 0.143]
+PASS 09 Exact output locations and output states
+  Traveling shock: 3121 steps, 0.070 s, k=9.6154e-05 to 0.00019231, max C+2r=0.8
+  Relative L2=0.00260248, max absolute error=0.00580455, max error / exact range=0.00580455
+PASS 10 Exact viscous traveling shock
+  Periodic exact: 2088 steps, 0.049 s, k=0.00035661 to 0.00047914, max C+2r=0.8
+  Relative L2=0.000731839, max absolute error=9.59495e-05, max error / exact range=0.000508796
+PASS 11 Independent periodic Cole–Hopf solution
+  Maximum C+2r over all runs: 0.8
+PASS 08 Advection and diffusion stability compliance
+  Solver checked both RK stages across 5981 steps
+PASS 12 Finite intermediate stages and solutions
+  results/figures/phase2_traveling_shock.png
+  results/figures/phase2_periodic_exact.png
+  results/figures/phase2_conservation.png
+PASS 13 Diagnostic figures
+Phase 2 validation: 13/13 passed
+  0.70 s, exit 0
+Running check_convergence.py
+  5 sizes and SHA-256 digests match the archive manifest
+Full study generated 2026-12-08T22:03:52.518034+00:00 in 91.18 s (Python 3.11.18, NumPy 2.4.6).
+PASS 01 Independent analytical verification: Cole-Hopf relative L2=0.000731839, Traveling shock relative L2=0.00260356
+PASS 02 Spatial convergence: Cole-Hopf L2 slope=0.9943, step sensitivity <=0.000215; Traveling shock L2 slope=0.9410, step sensitivity <=0.000529
+PASS 03 Temporal convergence: L2 slope=2.0078, reference sensitivity <=0.00293
+PASS 04 Baseline grid resolution: 32,769 nodes, bulk 0.992%, front 12.775% (front unresolved)
+FAIL 05 Low viscosity grid resolution: 32,769 nodes, bulk 1.403%, front 65.303% (front unresolved) (unresolved configuration)
+PASS 06 Numerical dissipation assessment: Baseline finest initial ratio=0.214, Low viscosity finest initial ratio=2.136
+PASS 07 Boundary independence: largest normalized difference or edge amplitude=0
+PASS 08 Stability compliance: maximum C+2r=0.8
+PASS 09 Figures and CSV integrity: 14 figures and 8 CSVs verified
+PASS 10 Recommended final simulation resolution: 32,769 nodes for baseline bulk metrics; qualify each front-sensitive or optimized waveform
+Mandatory failures: 0. Low-viscosity qualification is reported separately.
+  0.31 s, exit 0
+Running check_aircraft.py
+  5 sizes and SHA-256 digests match the archive manifest
+Full study generated 2026-12-08T22:03:52.518034+00:00 in 91.18 s (Python 3.11.18, NumPy 2.4.6).
+Roll -30°: bulk 0.463%, front 6.782% (unresolved)
+Roll +0°: bulk 0.518%, front 6.839% (unresolved)
+Roll +30°: bulk 0.463%, front 6.782% (unresolved)
+Phase 4 bulk qualification and artifact checks passed.
+  0.32 s, exit 0
+Running check_optimization.py
+  5 sizes and SHA-256 digests match the archive manifest
+PASS 01 NASA source integrity
+Full study generated 2026-12-08T22:03:52.518034+00:00 in 91.18 s (Python 3.11.18, NumPy 2.4.6).
+Roll -30°: bulk 0.463%, front 6.782% (unresolved)
+Roll +0°: bulk 0.518%, front 6.839% (unresolved)
+Roll +30°: bulk 0.463%, front 6.782% (unresolved)
+PASS 02 Phase 3 and Phase 4 compatibility
+PASS 04 Waveform parameterization and exact segment integrals
+FAIL Phase 5: D01 saved knot array disagrees with its design
+Project pipeline failed (Command '['/private/tmp/sonic-review/venv/bin/python', 'check_optimization.py']' returned non-zero exit status 1.).
