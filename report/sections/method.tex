@@ -1,4 +1,3 @@
-% AE 370 lecture notes were unavailable. Course alignment remains unverified.
 \section{Numerical method}\label{sec:method}
 The marching variable is distance $\sigma$ and the grid coordinate is
 retarded time $\xi$. With $f(u)=-u^2/2$, the characteristic speed
@@ -9,6 +8,9 @@ and controls oscillations with dissipation. The price is a tendency toward
 broader fronts, which motivates a separate resolution test for slopes.
 
 \subsection{From the balance law to a nodal update}
+Following the method of lines in Lectures 20 and 21~\cite{method-ae20,method-ae21},
+we discretize $\xi$ first and then advance the resulting initial value
+problem in $\sigma$. Thus $(h,k)$ play the roles of $(\Delta x,\Delta t)$.
 Let $\xi_j=-3+jh$, $h=10/N$, $0\le j\le N$, and let $U_j$ approximate
 $u(\xi_j,\sigma)$. Integration of $u_\sigma+(f-\nu u_\xi)_\xi=0$ over
 a width $h$ centered on an interior node gives the incoming minus
@@ -44,6 +46,19 @@ strong stability preserving Runge--Kutta stages~\cite{method-ssprk} are
 The second residual sees the new traces. Applying $B$ again prevents
 the average from mixing old and new endpoint values.
 
+With the endpoint traces substituted into the interior equations,
+write $U'=F(\sigma,U)$. Unlike the linear heat equation, the first
+and last interior equations depend on the traces through nonlinear
+fluxes. Eliminating $V$ from the final average gives Heun's method
+from Lecture 10~\cite{method-ae10}. With $F_n=F(\sigma_n,U^n)$,
+\[
+ U^{n+1}=U^n+\tfrac{k}{2}\bigl[F_n+
+ F(\sigma_n+k,U^n+kF_n)\bigr].
+\]
+The second slope is evaluated at the predicted state.
+The two Euler updates in the original form make the stability
+restriction easier to derive.
+
 For the forward Euler update, freeze $a$ at its stage value and write $H_j=U_j+kL_j$, $C=ak/h$,
 $r=\nu k/h^2$. Differentiation of~\eqref{eq:method-space} gives
 \[
@@ -62,6 +77,26 @@ The implementation reserves a margin by requiring
  k\left(\frac{a}{h}+\frac{2\nu}{h^2}\right)\le0.8 .
 \]
 
+\paragraph{Absolute stability.}
+For a complementary check, freeze the speed and linearize the
+interior equations at one stage. Let $J$ be the Jacobian with $a$
+held fixed and $d=a/h+2\nu/h^2$. Each column $j$ has diagonal
+$-d$ and at most two off-diagonal entries
+$d/2\pm f'(U_j)/(2h)$. These are nonnegative and sum to at most $d$
+because a prescribed endpoint removes a row. Thus for $kd\le1$,
+$I+kJ$ has nonnegative entries and column sums at most one.
+Every eigenvalue $\lambda$ of $J$ therefore satisfies
+$|1+k\lambda|\le\|I+kJ\|_1\le1$.
+Applying the two stages to $y'=\lambda y$ as in
+Lectures 12 and 21~\cite{method-ae12,method-ae21} gives
+\[
+ w=k\lambda,\qquad R(w)=1+w+\tfrac12 w^2
+ =\tfrac12\bigl[1+(1+w)^2\bigr],\qquad |R(w)|\le1.
+\]
+This places the frozen modes inside Heun's stability region.
+The stage bound above handles the changing speeds and boundary
+data in the actual nonlinear calculation.
+
 \subsection{Consistency and cost}
 Taylor expansion of the centered differences about $\xi_j$ yields
 \[
@@ -75,12 +110,19 @@ Its ratio to $\nu$ measures smoothing in smooth regions and varies
 with the stage maximum. This expansion cannot predict the thickness
 of an unresolved front.
 
-After eliminating prescribed endpoints, write $U'=F(\sigma,U)$.
 For a smooth fixed-grid operator, expanding the second residual gives
 $F(\sigma+k,U+kF)=F+k(F_\sigma+F_U F)+O(k^2)$.
 The averaged step therefore agrees with the exact expansion through
-$k^2 U''/2$. Its local defect is $O(k^3)$ and stable accumulation
-gives $O(k^2)$ global error. Here $F_U$ is the Jacobian of the spatial residual. The expected smooth error is consequently
+$k^2 U''/2$. Here $F_U$ is the Jacobian of the spatial residual.
+Let $\Phi_k$ denote the Heun update starting from exact semidiscrete
+data. In Lecture 11's convention~\cite{method-ae11}, the truncation
+error is the one-step defect divided by the step size,
+\[
+ \tau_n=\frac{U(\sigma_n+k)-\Phi_k(\sigma_n,U(\sigma_n))}{k}
+       =\frac{O(k^3)}{k}=O(k^2).
+\]
+Stable accumulation over fixed distance gives second-order global
+accuracy in $k$. The expected smooth error is consequently
 $O(h+k^2)$, subject to stability and compatible traces. The fixed-speed
 test isolates this rate without switches in the maximizing node.
 

@@ -70,6 +70,12 @@ A separate one-step test with prescribed traces recovered the hand
 calculation $0.3622208$ at the interior node.
 
 \subsection{Separating spatial and propagation errors}
+Lecture 21 separates the two terms in the method-of-lines error
+estimate~\cite{method-ae21}. We suppress step error for the spatial
+test. For the temporal test we cancel the common spatial bias by
+using a time-refined reference on the same grid, whereas the lecture
+uses a sufficiently fine spatial grid with an exact PDE reference.
+
 For each exact solution, double the interval count from 48 through
 768. At each grid compare runs capped at one half and one quarter
 of the initial safe step. Use the latter for the PDE error. The
