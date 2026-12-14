@@ -1,0 +1,36 @@
+\section{Introduction}
+\label{sec:model-intro}
+A supersonic aircraft produces compressions and expansions along
+its length. Their spacing matters for low-boom design. A stronger compression
+can overtake a weaker one ahead of it, steepening the pressure rise even as
+dissipation smooths the waveform. A design change that lowers a peak near
+the aircraft may therefore have a different effect farther along the path.
+We examine this question using near-field computational fluid dynamics
+(CFD) signatures for the Lockheed Martin LM1021 concept
+\cite{model-lm1021}.
+
+We track the positive peak, the magnitude of the negative trough, their sum
+(peak-to-peak pressure), and the squared pressure integral
+$\int p^2\,d\tau$ over the waveform. The last quantity weights both
+amplitude and duration and has units of $\mathrm{Pa^2\,s}$. Three questions
+guide the study.
+\begin{enumerate}
+\item How do these four quantities evolve along a prescribed path for
+the under-track and off-track signatures?
+\item How sensitive are these quantities to constrained changes in compression,
+expansion and feature spacing, and to the effective diffusion coefficient?
+\item Do reductions in peak-to-peak pressure persist under refinement
+and exceed the numerical uncertainty estimated from grid differences?
+\end{enumerate}
+
+The CFD samples specify a waveform at one station. Its subsequent
+evolution depends on the order and separation of features, information
+that the four metrics alone discard. Local pressure controls the shift
+in arrival time while diffusion couples neighboring times. An exact
+traveling front cannot represent the interacting features of an arbitrary
+sampled source on a bounded interval. Even a series solution would
+require numerical evaluation for each modified source. We therefore
+solve an initial-boundary value problem (IBVP) numerically, advancing
+in path length on a finite interval of retarded time. Refining the
+waveform grid and propagation step separately helps distinguish the
+effects of shaping from numerical smoothing.

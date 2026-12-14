@@ -1,0 +1,162 @@
+\section{Physical model and source data}
+\label{sec:model-ibvp}
+\subsection{Near-field reference state}
+
+The NASA workshop archive supplies the LM1021 cylinder cut \texttt{lm1021\_dpp.plt}, a README, and three
+atmospheric profiles \cite{model-lm1021}. The project manifest
+\texttt{data/sources.json} records the download paths and SHA-256 hashes.
+The case README specifies straight, steady, level flight at Mach $M=1.6$ and
+altitude $H=16\,764~\mathrm{m}$, with zero heading measured clockwise
+from east. The extraction radius $R_c=222.59~\mathrm{m}$ and ratio
+$R_c/L=3.1299$ give $L=R_c/3.1299$, a reference length of $71.1173~\mathrm{m}$.
+
+We use the dry reference state at cruise throughout the path. The two
+weather profiles and the humidity table play no role in this calculation.
+On the altitude scale of \texttt{standard\_atmo.txt}, the levels bracketing
+cruise have the same temperature, $T_0=216.6502~\mathrm{K}$. Hydrostatic
+balance in isothermal ideal gas makes $\ln p_0$ linear in altitude.
+Interpolating the tabulated endpoint pressures gives
+\[
+ w=\frac{16\,764-11\,000}{20\,000-11\,000},\qquad
+ p_0=22\,679.54\left(\frac{5\,497.27}{22\,679.54}\right)^w
+ \mathrm{Pa}=9\,150.59~\mathrm{Pa}.
+\]
+With $R_{\rm air}=287.05287~\mathrm{J\,kg^{-1}\,K^{-1}}$ and
+$\gamma=1.4$, we obtain
+\[
+ \rho_0=\frac{p_0}{R_{\rm air}T_0}\simeq0.147139~\mathrm{kg\,m^{-3}},
+\]
+\[ c_0=\sqrt{\gamma R_{\rm air}T_0}\simeq295.070~\mathrm{m\,s^{-1}},
+ \quad U=Mc_0\simeq472.111~\mathrm{m\,s^{-1}}.
+\]
+
+\subsection{From cylinder samples to a pressure history}
+The file contains 3,725 pairs of axial position $X$ in metres and
+dimensionless pressure ratio $\eta$ (file label $dp/p$) on 19 rolls
+from $-90^\circ$ to $90^\circ$ in $10^\circ$ increments.
+We use the $0^\circ$ under-track cut (199 points) and the
+$\pm30^\circ$ off-track cuts (198 points each). The latter two coincide
+in the archive and thus provide only one distinct off-track waveform.
+Roll locates a cut on the cylinder.
+
+Let $s$ denote distance in metres along the acoustic path, starting at
+$s=0$ on the extraction cylinder. Retarded time
+$\tau=t-t_{\rm ref}-s/c_0$ is measured in seconds and increases toward later arrivals at fixed $s$.
+The workshop streamwise axis points aft \cite{model-anderson}.
+For a steady pattern translating through still air, a stationary probe
+therefore samples increasing $X$ at rate $U$. Choosing the first sample
+as the time origin at $s=0$ gives
+\[
+ X_0=273.0424161~\mathrm{m},\qquad
+ \tau_i=(X_i-X_0)/U,\qquad X_i=X_0+U\tau_i .
+\]
+This conversion uses the axial speed because $X$ measures distance
+along the flight direction. A fixed-radius shift of the axial datum
+cancels in $X_i-X_0$.
+
+We define $p=p_{\rm total}-p_0$ in pascals and interpret $\eta$ as the
+CFD perturbation divided by freestream pressure. The archived README
+does not specify the exact CFD freestream pressure. Identifying it with
+the interpolated $p_0$ gives $p_i=p_0\eta_i$ and $\eta_i=p_i/p_0$.
+Consequently all dimensional pressures depend on this reference choice.
+
+\subsection{Propagation equation}
+We assume a plane progressive wave in a homogeneous, quiescent,
+calorically perfect gas. The maximum initial $|p|/p_0$ for the selected
+unmodified cuts is 0.014001. To first order in this small perturbation,
+the phase speed follows the weakly nonlinear relation in
+\cite[Sec.~3.3.1, Eq.~(16)]{model-pcboom},
+\[
+ c(p)\simeq c_0\left(1+\frac{\beta p}{\gamma p_0}\right),
+ \qquad \beta=(\gamma+1)/2=1.2.
+\]
+Since $\rho_0c_0^2=\gamma p_0$, a characteristic satisfies
+\[
+ \frac{d\tau}{ds}=\frac{1}{c(p)}-\frac{1}{c_0}
+ \simeq -Ap,\qquad A=\frac{\beta}{\rho_0 c_0^3}
+ \simeq3.17453\times10^{-7}~\mathrm{s\,Pa^{-1}\,m^{-1}} .
+\]
+Thus positive perturbations move toward earlier arrivals and negative
+ones toward later arrivals. Transport at this speed gives
+$p_s-Ap\,p_\tau=0$ in the absence of losses. Writing the nonlinear
+term in conservative form and adding constant effective diffusion gives
+\begin{equation}
+ p_s+\frac{\partial}{\partial\tau}\left(-\frac{A p^2}{2}\right)
+ =D_{\rm eff}p_{\tau\tau}.
+ \label{eq:model-dimensional}
+\end{equation}
+Here $p_s$ holds $\tau$ fixed. Each term has units
+$\mathrm{Pa\,m^{-1}}$. The positive coefficient $D_{\rm eff}$ has units
+$\mathrm{s^2\,m^{-1}}$. It controls smoothing of steep fronts and has
+no calibration to measured atmospheric absorption.
+
+\subsection{Scales and initial-boundary data}
+A common pressure scale preserves amplitude differences between rolls.
+We choose
+\[
+ T_*=\frac{L}{U}=0.15064~\mathrm{s},\quad
+ P_*=0.01p_0=91.506~\mathrm{Pa},\quad
+ S_*=\frac{T_*}{A P_*}=5\,185.64~\mathrm{m}.
+\]
+Substitute $\tau=T_*\xi$, $s=S_*\sigma$ and $p=P_*u$ into
+Eq.~(\ref{eq:model-dimensional}) and divide by $P_*/S_*$. This yields
+\[
+ u_\sigma+\frac{A P_* S_*}{T_*}
+ \frac{\partial}{\partial\xi}\left(-\frac{u^2}{2}\right)
+ =\frac{D_{\rm eff} S_*}{T_*^2}u_{\xi\xi}.
+\]
+The nonlinear prefactor equals one, so the flux is $f(u)=-u^2/2$ and the local transport speed is $f'(u)=-u$. Setting
+$\nu=D_{\rm eff}S_*/T_*^2$ gives the dimensionless IBVP
+\begin{equation}
+\begin{array}{rll}
+ u_\sigma+\partial_\xi(-u^2/2)&=\nu u_{\xi\xi},
+ &-3<\xi<7,\quad 0<\sigma\leq1,\\
+ u(\xi,0)&=I_\theta(\xi),&-3\leq\xi\leq7,\\
+ u(-3,\sigma)=u(7,\sigma)&=0,&0\leq\sigma\leq1 .
+\end{array}
+\label{eq:model-ibvp}
+\end{equation}
+For each roll $\theta\in\{-30^\circ,0^\circ,30^\circ\}$,
+$I_\theta$ interpolates the ordered, nonuniform knots
+$((X_i-X_0)/L,100\eta_i)$ linearly. We add a zero knot 0.01 in $\xi$
+before the first and after the last sample and extend by zero beyond
+them. The ramps retain the off-track first value $\eta_1=-2\times10^{-6}$
+and make the initial data compatible with both boundaries.
+Long linear segments across sparse tail samples contribute to
+$P_*^2T_*\int u^2\,d\xi$. Grid refinement cannot recover missing
+structure within these segments.
+
+Source shaping replaces only $I_0$. Gaussian windows of standard
+deviation 0.13 in $\xi$ weight separate compression and expansion
+gains $g_\pm\in[-0.45,0.45]$ about the original extrema. A spacing
+control $q\in[-0.25,0.25]$ multiplies their anchor separation by
+$1+2q$. Rescaling the two signs separately and translating the shaped
+source preserve signed area, squared integral, squared-pressure
+centroid and padded span. These constraints preclude a trivial reduction
+by uniform attenuation. The changes have no established mapping to
+aircraft geometry.
+
+The screening range is $10^{-4}\leq\nu\leq5\times10^{-3}$.
+Aircraft runs use $\nu\in\{0.0001,0.001,0.0015,0.002\}$.
+The baseline $\nu=0.001$ corresponds to
+$D_{\rm eff}=\nu T_*^2/S_*=4.376\times10^{-9}~\mathrm{s^2\,m^{-1}}$.
+Outputs occur at $\sigma=0,0.25,0.5,1$.
+
+\subsection{Limits of interpretation}
+The zero boundaries approximate an undisturbed exterior. Because
+diffusion has infinite support, their influence must be checked by
+widening the interval at fixed grid spacing. Numerical diffusion also
+broadens steep fronts. In the recorded under-track refinement to
+65,537 nodes, the worst baseline bulk change was 0.518\%, whereas
+the worst front change was 6.839\%, above the 5\% target. Successive-grid changes measure sensitivity to refinement and give no guaranteed bound on absolute error. Gradients
+and equivalent front widths therefore remain diagnostic. At
+$\nu=10^{-4}$ even the bulk comparison remained unresolved, so we
+exclude that case from quantitative mitigation claims.
+
+The endpoint is 5.186~km of modeled travel beyond the cylinder. This path length is neither a vertical descent nor a horizontal ground range.
+There is no altitude evolution, geometric spreading, ray tracing,
+refraction, wind, turbulence, molecular relaxation or surface reflection.
+The workshop's profile-dependent ground endpoint and reflection factor
+of 1.9 \cite{model-lm1021} are unused. The resulting pressures describe
+waveform evolution along the prescribed path and support no inference
+of measured ground pressure, footprint or perceived loudness.
