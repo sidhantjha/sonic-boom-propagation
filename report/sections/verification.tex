@@ -1,0 +1,182 @@
+\section{Verification and resolution limits}\label{sec:method-verification}
+Two independent solutions test the equation and boundary treatment.
+Separate refinements then measure the orders derived in
+Section~\ref{sec:method}. The final test asks which observables of the
+sampled aircraft signatures survive refinement.
+
+\subsection{Exact solutions and conservation}
+For the periodic test on $[0,2\pi)$ take $\nu=0.08$ and
+$\phi=1+0.55e^{-\nu\sigma}\cos\xi>0$. Since
+$\phi_\sigma=\nu\phi_{\xi\xi}$, $w=\log\phi$ satisfies
+$w_\sigma=\nu(w_{\xi\xi}+w_\xi^2)$. Differentiating shows that
+$u=2\nu w_\xi$ satisfies $u_\sigma=\nu u_{\xi\xi}+uu_\xi$.
+The positive sign in this Cole--Hopf substitution tests the negative
+convective flux.
+
+For a moving viscous shock put $z=\xi-v\sigma$, $u=U(z)$ and
+$(u_L,u_R)=(-0.2,0.8)$. Integration from the left state gives
+$\nu U'=f(U)-f(u_L)-v(U-u_L)$. Requiring $U'=0$ at the right
+state fixes $v=-(u_L+u_R)/2=-0.3$. Separation of the resulting
+first-order equation gives, with $\Delta=u_R-u_L$,
+\[
+ \nu U'=\tfrac12(U-u_L)(u_R-U),\qquad
+ U(z)=\frac{u_L+u_R}{2}+\frac{\Delta}{2}
+          \tanh\left(\frac{\Delta z}{4\nu}\right).
+\]
+This increasing profile moves left. The run uses $\nu=0.05$ on
+$[-3,3]$ with both endpoint traces evaluated from $U$.
+Both tests start from exact nodal data. Figure~\ref{fig:method-exact}
+shows the signed errors, which reveal where the numerical and exact
+solutions differ even when their profiles overlap.
+
+\begin{figure}[htbp]
+\centering
+\graphicspath{{results/figures/}{../results/figures/}}
+\includegraphics[width=.90\linewidth]{phase3_analytical_verification.pdf}
+\caption{Independent exact profiles and pointwise errors at the final
+planes. The moving shock concentrates error around its steep transition.}
+\label{fig:method-exact}
+\end{figure}
+
+For error $e$ relative to exact samples $q$, use
+$E_p=(\sum_j w_j|e_j|^p)^{1/p}$ for $p=1,2$ and
+$E_\infty=\max_j|e_j|$. Weights are $h$ except for half weights at
+the two closed-domain endpoints. Both normalized errors below clear
+the respective limits of $0.5\%$ and $1\%$.
+\begin{center}
+\small
+\begin{tabular}{lrrrrr}
+\hline
+Case & Nodes & $\sigma_f$ & $E_2$ & $E_2/\|q\|_2$ &
+$E_\infty/(\max q-\min q)$\\
+\hline
+Periodic & 640 & 1 & $1.177\times10^{-4}$ & $0.0732\%$ & $0.0509\%$\\
+Moving shock & 1,201 & 0.6 & $3.726\times10^{-3}$ & $0.2604\%$ & $0.5805\%$\\
+\hline
+\end{tabular}
+\end{center}
+
+Summing the interior residual gives $h\sum_{j=1}^{N-1}L_j=
+G_{1/2}-G_{N-1/2}$. Thus the change of interior mass is $k$ times
+the average of the two stage flux imbalances. Zero Dirichlet values
+alone do not force these fluxes to vanish. In the periodic case all
+faces cancel. Over 600 steps on 480 periodic nodes, maximum sampled
+mass drift divided by initial absolute mass was $1.75\times10^{-16}$.
+Multiplying the PDE by $2u$ and integrating by parts under periodic
+conditions gives $d\int u^2\,d\xi/d\sigma=-2\nu\int u_\xi^2\,d\xi$.
+The discrete squared integral decreased from 0.92677 to 0.87921
+across 41 saved planes. Numerical viscosity contributes to this decay.
+A separate one-step test with prescribed traces recovered the hand
+calculation $0.3622208$ at the interior node.
+
+\subsection{Separating spatial and propagation errors}
+Lecture 21 separates the two terms in the method-of-lines error
+estimate~\cite{method-ae21}. We suppress step error for the spatial
+test. For the temporal test we cancel the common spatial bias by
+using a time-refined reference on the same grid, whereas the lecture
+uses a sufficiently fine spatial grid with an exact PDE reference.
+
+For each exact solution, double the interval count from 48 through
+768. At each grid compare runs capped at one half and one quarter
+of the initial safe step. Use the latter for the PDE error. The
+step-induced difference divided by that error was at most $0.0215\%$
+for the periodic case and $0.0529\%$ for the shock across the tested
+norms and grids. Both are below the $1\%$ budget.
+
+For step refinement keep 48 periodic nodes and fix $a=\max_j|U_j^0|$.
+Halve $k$ from $1/16$ through $1/256$ and compare at $\sigma=1$
+with the same discrete system at $k=1/8192$. Changing the reference
+to $1/4096$ shifted the solution by at most $0.293\%$ of the finest
+test error across norms. The finest $E_2$ against the reference was
+$3.36\times10^{-9}$, while the reference itself differed from the
+exact PDE solution by $1.62\times10^{-3}$. That spatial error would
+mask the temporal rate.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\hline
+Log--log slope, finest four levels
+ & $p=1$ & $p=2$ & $p=\infty$\\
+\hline
+Periodic, varying $h$ & 0.9939 & 0.9943 & 0.9943\\
+Moving shock, varying $h$ & 0.9628 & 0.9410 & 0.9159\\
+Periodic, varying $k$ & 2.0065 & 2.0078 & 2.0092\\
+\hline
+\end{tabular}
+\end{center}
+The slopes come from least-squares fits of $\log E_p$ against $\log h$ or $\log k$. All slopes are within $0.15$ of their expected values
+(Figure~\ref{fig:method-rates}). For the shock, the pairwise order
+$\log_2[E_2(h)/E_2(h/2)]$ increases from 0.830 to 0.972 as refinement
+resolves the transition. The largest recorded $C+2r$ was 0.8 to roundoff.
+
+\begin{figure}[htbp]
+\centering
+\graphicspath{{results/figures/}{../results/figures/}}
+\includegraphics[width=.66\linewidth]{phase3_spatial_convergence.pdf}\hfill
+\includegraphics[width=.33\linewidth]{phase3_temporal_convergence.pdf}
+\caption{Refinement against exact PDE solutions (first two panels) and a fixed-grid
+time reference (right). The different references isolate the two
+error sources.}\label{fig:method-rates}
+\end{figure}
+
+\subsection{Which aircraft metrics are resolved?}
+Sample the same padded knot interpolant on each grid. For each metric
+$Q$, compute $|Q_f-Q_c|/|Q_f|$ for consecutive fine and coarse grids.
+Take the maximum over $\sigma=0.25,0.5,1$ and over each metric group.
+The $1\%$ bulk test covers positive peak, negative peak magnitude,
+peak-to-peak pressure and $\int p^2\,d\tau$. For linear segments the
+last quantity sums $\Delta\tau(p_j^2+p_jp_{j+1}+p_{j+1}^2)/3$.
+The $5\%$ front test covers $\max|dp/d\tau|$ and pressure range
+divided by the steepest positive slope. This equivalent width is a
+slope diagnostic. It does not measure physical shock thickness.
+
+\begin{center}
+\small
+\begin{tabular}{lrrr}
+\hline
+Case & Coarse to fine nodes & Bulk gap & Front gap\\
+\hline
+Under-track, $\nu=10^{-4}$ & 16,385 to 32,769 & 1.403\% & 65.303\%\\
+Under-track, $\nu=10^{-3}$ & 16,385 to 32,769 & 0.992\% & 12.775\%\\
+Under-track, $\nu=10^{-3}$ & 32,769 to 65,537 & 0.518\% & 6.839\%\\
+$\pm30^\circ$, $\nu=10^{-3}$ & 32,769 to 65,537 & 0.463\% & 6.782\%\\
+D32, $\nu=10^{-3}$ & 32,769 to 65,537 & 0.570\% & ---\\
+D21, $\nu=10^{-3}$ & 32,769 to 65,537 & 0.463\% & ---\\
+\hline
+\end{tabular}
+\end{center}
+Use 16,385 nodes for screening and the 65,537-node results for the
+baseline and finalist bulk comparisons. With $h=10/65{,}536$ and the
+adaptive 0.8 bound, the largest accepted under-track baseline step was
+$8.79\times10^{-6}$. Dashes indicate that the
+finalist checks covered bulk quantities only. No front is qualified.
+The two off-track inputs coincide.
+At 32,769 nodes, the initial under-track bulk gap against the knot
+interpolant was $0.251\%$. For the low-viscosity case the
+final-plane bulk gap alone is $0.818\%$, concealing the failure at
+$\sigma=0.25$. Its unresolved status is an expected diagnostic,
+excluded from the mandatory failure count and engineering comparisons.
+At 32,769 nodes the initial $\nu_{\rm num}/\nu$ is 0.214 at baseline
+and 2.136 at low viscosity. Even at $\sigma=1$ the latter is 1.212,
+so numerical smoothing can dominate the intended loss.
+
+\paragraph{Boundary sensitivity.}
+Holding $h$ fixed, extend $[-3,7]$ to $[-4.25,8.25]$ and compare
+aligned samples. For the original under-track signature at both
+viscosities (32,769 versus 40,961 nodes), common-grid waveform and
+metric differences, outer half-unit amplitudes and end-face flux
+estimates were zero in double precision at the saved planes.
+For D32 and D21 the aligned comparison used 16,385 versus 20,481
+nodes. The relative maximum differences and the separate fine-grid
+edge ratios were zero, below $10^{-3}$. Production roll runs also
+passed the edge-amplitude screen. Edge checks alone are weaker than
+repeating a fine-grid run on a larger domain. These tests apply only
+to the sampled paths and sources.
+
+Successive-grid gaps include initial sampling differences and give
+empirical sensitivity estimates. They cannot bound errors in the
+sparsely sampled CFD tail or validate a ground signature. The planar
+model uses constant effective viscosity and omits atmospheric
+stratification, geometric spreading and ground reflection. Its
+predictions concern pressure along the prescribed model path.
