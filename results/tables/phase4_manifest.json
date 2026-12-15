@@ -8,21 +8,21 @@
     "check_setup.py": "3b4e6147127abbaf3eb6cc5298145a2328f8eeea68f1127fcd7bcdbf0ff7d9c3",
     "config.py": "8e4bef61aeb6e11b71b78e13c758f1486afb07e03449a6320c059c559317ba22",
     "src/model.py": "a580f0cbc6b19e0a88c4af5227f19d41202c7b8519de277d3b88a768ad9020f7",
-    "src/solver.py": "87929cf464a5d57062250d48dfa135a9c328b7a1c34321dc15306232d8e16ffe",
+    "src/solver.py": "82dccf19d7a551700ba06af10899270dff5a0a7d172c9b05d7c2bab8335d5608",
     "src/waveforms.py": "0fffd69aba818aca8c4035230d066a8925be61908f473b90e1f890038929c6b9",
-    "studies/grid_resolution.py": "89e62e5390271d44fa1273b7e40b02a6bffa19657e521b1c16bcd4e2f57657d3",
+    "studies/grid_resolution.py": "55cb1bc049e96cbcbafdec97c15abf5b092e2ed9393325f5b6b0555676ec4351",
     "studies/verification.py": "11731a3417836779a6be7d2553f20f26e405fd3a3b6acf8716f4354af98858ab",
     "data/sources.json": "83a5a8d652485bd7a8e988d3e7d36161c594b8fb3a27f19d89f358e39a915f98",
     "data/raw/lm1021_dpp.plt": "befda3fe06d990415a8269f5664db6c226ce626fae6a47ab0da3aa0347449a9d",
     "data/raw/standard_atmo.txt": "3b6a4de1c042be32b7a5727cc2c3e936ea1b829dd5a6f663f9473715ce06e78d",
-    "results/tables/phase3_grid_resolution.csv": "d1ef63edfcf46267ed23a8b4448688c8dae5cf0760fe9092043ca1b053241ff1"
+    "results/tables/phase3_grid_resolution.csv": "693beb625bebb39d4e14cb19023269d11fe57f250b2f7cf62fd991fdeac352c0"
   },
   "outputs": {
-    "results/tables/phase4_metrics.csv": "5456bd662953f350ba40727c2880b12994f5735c50878f9ca6cc1928561278a4",
-    "results/tables/phase4_waveforms.npz": "dc0533c69b621e5d9e4fa5000bbe98e11d5e2c43538bd0397622d11562445051",
+    "results/tables/phase4_metrics.csv": "ce5b60774c8688507f327f16c10fb0d9f43d03364172dbb9ae0732e96641b27f",
+    "results/tables/phase4_waveforms.npz": "326852ae5e3987c6ced1aec4a0dcc0e4d0ee2218d0ebdc66a0682df7416462b6",
     "results/figures/phase4_waveforms.png": "464efc0339a5e37dfbcecbf81b495e97407c5bbf6a0c3ffc2d26b0931151f794",
     "results/figures/phase4_bulk_metrics.png": "2af07d9018334298ab026737c053bc5b7758cc963074ef117800ad6b3e987bcf",
-    "results/figures/phase4_waveforms.pdf": "c47fbe65748d67bf2de815c690bd114b7142727afe3d7955cd63cb574ae01d08",
-    "results/figures/phase4_bulk_metrics.pdf": "a6db290d180d791a5f1ebf4d6de4bb73ce78c37137bf08bfd20b1aac507997b5"
+    "results/figures/phase4_waveforms.pdf": "96267f54d2d48ef2693e4181af6e0dd104f90790ab8138a5f39afcb7523dca61",
+    "results/figures/phase4_bulk_metrics.pdf": "ee8d40f8ac401a60ede71686c33636266b39462c5111563175ec76e36b4ae1c6"
   }
 }

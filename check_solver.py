@@ -129,7 +129,6 @@ def main():
             calls.append(sigma)
             return 0.2 + 2 * sigma, -0.1 - 3 * sigma
 
-        # Independent one-interior-node formula with a=0.4 at both stages.
         def derivative(left, middle, right):
             return (right**2 - left**2) / 2 + 0.52 * (right - 2 * middle + left)
 

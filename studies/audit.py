@@ -36,7 +36,6 @@ def read(name):
 
 
 def pressure_metrics(time, pressure):
-    # Two-point Gaussian quadrature integrates each squared linear segment exactly.
     left, right = pressure[:-1], pressure[1:]
     midpoint, offset = (left + right)/2, (right - left)/(2*np.sqrt(3))
     squared = np.dot(np.diff(time), ((midpoint-offset)**2 + (midpoint+offset)**2)/2)

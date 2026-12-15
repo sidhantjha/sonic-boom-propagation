@@ -81,13 +81,11 @@ def solve(initial, grid, viscosity, final_sigma, boundary="zero", output_locatio
         while sigma < target:
             stage_one_speed = np.max(np.abs(values)) if wave_speed_bound is None else wave_speed_bound
             trial_speed = stage_one_speed
-            # A future Dirichlet trace can tighten the step. Only shrink the trial step.
             while True:
                 limit = propagation_step(spacing, trial_speed, viscosity)[2]
                 if max_step is not None:
                     limit = min(limit, max_step)
                 remaining = target - sigma
-                # Split a barely oversized remainder instead of leaving a tiny last step.
                 if max_step is None and limit < remaining <= 1.1 * limit:
                     limit = remaining / 2
                 next_sigma = target if limit >= remaining else min(sigma + limit, target)

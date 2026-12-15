@@ -123,7 +123,6 @@ def search(evaluate, feasible):
     rank = float(spearmanr(list(scores[coarse].values()), list(scores[fine].values())).statistic)
     overlap = len(set(order[coarse][:6]) & set(order[fine][:6]))
     print(f"Coarse ranking Spearman rho={rank:.4f}; top-six overlap={overlap}/6.", flush=True)
-    # Include both grids' leaders if the cheaper ranking has poor agreement.
     shortlisted = list(dict.fromkeys([*order[fine][:6], *order[coarse][:2], BASELINE]))
     if rank < 0.85 or overlap < 4:
         shortlisted = list(dict.fromkeys([*shortlisted, *order[fine][6:10]]))

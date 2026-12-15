@@ -88,7 +88,6 @@ def aircraft_study():
             ):
                 break
 
-        # Extend each edge by one eighth of the domain, an integer number of cells.
         extension = intervals // 8
         extended = model.uniform_grid(intervals + 2*extension,
                                       (grid[0]-width/8, grid[-1]+width/8))
