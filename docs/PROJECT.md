@@ -455,7 +455,7 @@ The supplied rubric totals 100 points plus up to 3 GitHub bonus points. This tab
 | Numerical method (22) | D derives the conservative Rusanov residual, centered diffusion, SSPRK2 and combined stability restriction. The implementation is in [solver.py](../src/solver.py) and [model.py](../src/model.py). | Present fluxes, stages, Taylor orders, stability proof, numerical viscosity, and pseudocode. | Compare terminology and expectations with the actual AE 370 notes. |
 | Correct implementation (22) | E gives independent exact solutions, mass and stability regressions, norm definitions, 0.9943/0.9410 spatial and 2.0078 temporal L² orders, and mesh and boundary studies. | Include exact-solution and convergence figures, acceptance criteria and qualification tables. Explain same-grid temporal references. | Review which numerical diagnostics the rubric expects in the main text. |
 | Engineering results (22) | F–H report baseline roll propagation, one-factor sensitivity, feasible optimization and grid-qualified finalists with adverse tradeoffs and uncertainty. | Present baseline attenuation separately from mitigation. Compare D32 and D21 with dimensional metrics, uncertainty and limitations. | Teammates should independently interpret and defend the conclusions. |
-| Group contributions (6) | Contribution evidence is pending. The repository records technical work products and reproducible checks. | Attribute each member's actual technical work and its evidence, such as derivation review, validation, sensitivity interpretation or reproducibility review. | Each member must make and document a qualifying technical contribution. Confirm the authors' account before submission. |
+| Group contributions (6) | Section 6 of the [final report](../report/main.pdf) records the four confirmed technical roles and equal shares. | Attribute each member's actual technical work and its evidence, such as derivation review, validation, sensitivity interpretation or reproducibility review. | Each member must make and document a qualifying technical contribution. Confirm the authors' account before submission. |
 | Reproducibility (6) | K provides a clean rebuild, quick checks, a verified input archive, dependencies, tables, waveforms and hashes. | Provide instructions, validated versions, commands and an accessible repository location. | Confirm that teammates and graders can access the intended repository. |
 | Organized GitHub repository (up to 3) | The workspace contains organized code, documentation, results and Git attributes for hash-covered files. | Cite the final repository and commit once published. | Review, stage, commit, publish and confirm access manually. |
 
@@ -517,9 +517,9 @@ Figures are PDF and high-resolution PNG. CSV files contain the source knots, ref
 
 ## L. Status and audit
 
-Phases 0–5 and the combined Phase 6–7 consolidation cover data acquisition, formulation, solver implementation, analytical and numerical verification, baseline modeling, constrained mitigation and reproducibility. Qualification applies to the four bulk metrics on the tested baseline and candidate grids. Course-material comparison, the LaTeX report, contribution evidence, AI disclosure, and authorized publication remain submission tasks.
+Phases 0–5 and the combined Phase 6–7 consolidation cover data acquisition, formulation, solver implementation, analytical and numerical verification, baseline modeling, constrained mitigation and reproducibility. Qualification applies to the four bulk metrics on the tested baseline and candidate grids. The [final report](../report/main.pdf) includes the course references, technical contributions and AI acknowledgment. The [standalone source](../report/overleaf/main.tex) contains its figures and bibliography.
 
-### Cold regeneration and validation
+### Original study regeneration and validation
 
 The complete forced rebuild in the `sonic_boom` environment took **1,133.64 s (18 min 53.64 s)**. Phase 3 took 92.45 s, Phase 4 took 479.30 s, and Phase 5 took 548.76 s, including each script's validation. The remaining time covered setup and solver regressions, independent audit, and publication of the verified artifacts. This run started with no study outputs or integration cache in its staging directory. Both 65,537-node baseline cases and both 65,537-node finalists were recomputed.
 
@@ -539,4 +539,6 @@ The cold rebuild matched the scientific fields in all 15 previous CSVs exactly, 
 
 In disposable repository copies, validation returned nonzero for a missing PDF, a corrupted PDF, and a changed model dependency. All essential report figures were inspected as rendered PDFs. The indexed publication set contains 25 PDF and PNG pairs, 16 CSVs, two NPZ archives and four manifests.
 
-The technical repository is ready for teammate and grader review. The team still needs to complete and submit the LaTeX report, compare the derivation to the course materials, document actual contributions, include the AI disclosure, and publish the reviewed repository with appropriate access. Course grading is pending.
+### Integrated validation
+
+The source knot check now enforces the same shape and an absolute tolerance of eight times machine epsilon with zero relative tolerance. Run `python check_report.py` from the repository root to test this comparison, the periodic solver, saved histories and finalist tradeoffs. The check accepts a roundoff sized difference and rejects a changed, missing or reordered knot. The stored artifact hashes remain exact.

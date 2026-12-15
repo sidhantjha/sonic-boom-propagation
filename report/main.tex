@@ -1,151 +1,40 @@
 \documentclass[11pt,letterpaper]{article}
-\usepackage[margin=0.95in]{geometry}
+\usepackage[margin=1in]{geometry}
 \usepackage{amsmath,amssymb,graphicx,pict2e,caption}
 \usepackage[hidelinks]{hyperref}
-\captionsetup{hypcap=false,labelsep=quad,font=small,labelfont=bf}
+\captionsetup{hypcap=false,labelsep=quad,font=small,labelfont=normalfont,skip=6pt}
 \setlength{\parindent}{0pt}
 \setlength{\parskip}{5pt}
 \setlength{\abovedisplayskip}{6pt}
 \setlength{\belowdisplayskip}{6pt}
-\renewcommand{\arraystretch}{1.14}
+\renewcommand{\arraystretch}{1.08}
 \hyphenpenalty=10000 \exhyphenpenalty=10000
 \raggedbottom
-\newcommand{\heading}[1]{\par\medskip{\large\bfseries #1\par}\smallskip}
-\newcommand{\team}{Sidhant Jha \quad Yuvraj Agarwal \quad Dibyansh Choudhary \quad Aleksandar Bargoz}
-\newif\ifexternalrefs
-\IfFileExists{references-model.bib}{\externalrefstrue}{}
-\IfFileExists{references-method.bib}{\externalrefstrue}{}
-\newcommand{\modelref}[2]{\ifexternalrefs\href{#2}{(NASA)}\else\cite{#1}\fi}
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\widowpenalty=10000
+\clubpenalty=10000
 \begin{document}
-{\small\textsc{AE 370 \quad Project 2}\hfill Fall 2026\par}
-\bigskip
-{\LARGE\bfseries Sonic boom propagation and source shaping\par}
-{\small\team\par}
-\heading{Abstract}
-How much pressure reduction can source shaping add to natural propagation? Over 5.186 km in a homogeneous Burgers model, the original NASA LM1021 pressure range fell from 208.00 to 118.34 Pa. This 43.1\% attenuation required no source change. Among 52 feasible signatures, two received fine grid tests. D32 reduced the propagated range by a further 5.584\% to 111.73 Pa, but increased the positive peak and squared pressure integral. D21 reduced all four metrics and reached 112.13 Pa. Their 0.401 Pa separation is smaller than their combined grid changes. Both improve on the original within the model. The results do not establish a ground loudness benefit.
-
-\IfFileExists{sections/introduction.tex}{\input{sections/introduction}}{%
-\section{Engineering question}
-A supersonic aircraft overtakes its acoustic disturbances. Compressions can steepen into shocks as the pressure signature travels. A low peak at the source need not give a low peak downstream. We ask how distance changes the signature, which source features control the final pressure range, and whether the gains exceed numerical uncertainty.
-}
-\IfFileExists{sections/model.tex}{\input{sections/model}}{%
-\heading{From the aircraft to the initial waveform}
-NASA's LM1021 case supplies pressure ratios on a cylinder of radius 222.59 m at Mach 1.6 \modelref{lmcase}{https://lbpw.larc.nasa.gov/sbpw2/propagation/lm1021/}. At cruise altitude 16,764 m the archived standard profile gives $p_0=9150.59$ Pa and $c_0=295.07$ m/s. We identify the CFD reference pressure with $p_0$. For a frozen pattern moving at $U=1.6c_0$, aft distance $X-X_0$ gives arrival offset $(X-X_0)/U$. Multiplying the ratio by $p_0$ gives perturbation $p$.
-
-For path length $s$ from the cylinder and retarded time $\tau=t-t_{\rm ref}-s/c_0$, the weak wave speed $c(p)\simeq c_0[1+\beta p/(\gamma p_0)]$ \modelref{pcboom}{https://ntrs.nasa.gov/citations/20220007177} gives $d\tau/ds=1/c(p)-1/c_0\simeq-Ap$. With $\gamma=1.4$, $\beta=(\gamma+1)/2$ and $\rho_0 c_0^2=\gamma p_0$, adding effective diffusion gives
-\[
- p_s+\partial_\tau(-Ap^2/2)=D_{\rm eff}p_{\tau\tau},\qquad A=\beta/(\rho_0 c_0^3).
-\]
-Set $P=0.01p_0$, $T=(71.1173\,{\rm m})/U=0.15064$ s and $S=T/(AP)=5185.64$ m. Substitution of $u=p/P$, $\xi=\tau/T$ and $\sigma=s/S$ makes $APS/T=1$, so
-\[
- u_\sigma+f(u)_\xi=\nu u_{\xi\xi},\qquad f(u)=-u^2/2,\qquad \nu=D_{\rm eff}S/T^2.
-\]
-At $\sigma=0$ interpolate each roll cut linearly, ramp to zero over 0.01 in $\xi$ beyond each end and extend by zero. Hold $u(-3,\sigma)=u(7,\sigma)=0$ through $\sigma=1$. The baseline uses $\nu=0.001$. Because $f'(u)=-u$, positive pressure travels toward earlier arrival times while negative pressure moves later. Diffusion opposes steepening. With $S$ measured from the cylinder, the final plane represents 5.186 km of propagation regardless of the aircraft altitude.
-}
-\clearpage
-\IfFileExists{sections/method.tex}{\input{sections/method}}{%
-\section{Numerical method}
-Integrating over a control volume of width $h$ gives the rate of change of the cell average as incoming flux less outgoing flux divided by $h$. Approximate the face flux by the mean of adjacent fluxes with Rusanov dissipation to suppress oscillations at steep fronts. Center the diffusive gradient at the same face. For $a\geq\max_j |u_j|$ the residual is
-\[
- F_{j+1/2}=\frac{f(u_j)+f(u_{j+1})}{2}
- -\left(\frac a2+\frac{\nu}{h}\right)(u_{j+1}-u_j),\qquad
- L_j=\frac{F_{j-1/2}-F_{j+1/2}}{h}.
-\]
-Shared fluxes cancel in the sum. Taylor expansion gives centered errors of order $h^2$ but adds $(ah/2)u_{\xi\xi}$, so the total spatial error is first order. The independently coded SSPRK2 update uses two evaluations per step $k$ in propagation distance,
-\[
- w=u^n+kL(u^n),\qquad u^{n+1}=\tfrac12[u^n+w+kL(w)].
-\]
-Expanding $L(w)$ gives $u^n+kL+k^2L'L/2+O(k^3)$, matching the semidiscrete Taylor series through second order.
-
-\textbf{Stability and algorithm.} Set $r=\nu k/h^2$ and $C=ak/h$. For fixed $a$, the Euler map has center derivative $1-C-2r$ and neighbor derivatives $r+k(a\pm f'(u_{j\mp1}))/(2h)$. Since $f'=-u$, all are nonnegative if $C+2r\leq1$. Constant states bound each Euler update and their convex combination. At each step bound the speed, choose $k=0.8/(a/h+2\nu/h^2)$, shorten it to hit the next output, enforce endpoints at both stages and repeat. Each step costs $O(N)$ on $N$ nodes.
-}
-\IfFileExists{sections/verification.tex}{\input{sections/verification}}{%
-\heading{Independent checks and convergence}
-For periodic data on $[0,2\pi)$, $\phi=1+0.55e^{-\nu\sigma}\cos\xi$ solves the heat equation. Differentiating $\log\phi$ gives the exact solution $u=2\nu\phi_\xi/\phi$. For a shock connecting $-0.2$ to $0.8$, flux balance gives speed $-0.3$. Integrating $\nu U'=(U+0.2)(0.8-U)/2$ gives $U=0.3+0.5\tanh[(\xi+0.3\sigma)/(4\nu)]$. With exact shock endpoints, relative $L^2$ errors were 0.0732\% for the periodic case at $(\nu,\sigma)=(0.08,1)$ and 0.2604\% for the shock at $(0.05,0.6)$. Periodic mass drift was $2.63\times10^{-16}$ of initial absolute mass.
-
-{\small\centering
-\begin{tabular}{rrrrr}
-Intervals & Periodic $L^2$ & Shock $L^2$ & Fixed grid $k$ & Step error $L^2$\\
-96  & $7.752\times 10^{-4}$ & $4.085\times 10^{-2}$ & $1/32$ & $2.186\times 10^{-7}$\\
-192 & $3.904\times 10^{-4}$ & $2.186\times 10^{-2}$ & $1/64$ & $5.417\times 10^{-8}$\\
-384 & $1.959\times 10^{-4}$ & $1.134\times 10^{-2}$ & $1/128$ & $1.348\times 10^{-8}$\\
-768 & $9.809\times 10^{-5}$ & $5.781\times 10^{-3}$ & $1/256$ & $3.360\times 10^{-9}$\\
-Fit & 0.9943 & 0.9410 & & 2.0078
-\end{tabular}\par}
-Logarithmic fits use the four finest levels and $L^2=(\sum_j w_j e_j^2)^{1/2}$ with weights $h$ and half weights at closed endpoints. Halving the step cap changed spatial errors by less than 0.053\%. To isolate step error, compare on 48 periodic nodes against $k=1/8192$. Changing the reference to $1/4096$ affected errors by at most 0.293\%. Both fits in space and the step fit support the predicted orders.
-{\centering\setlength{\unitlength}{1pt}\footnotesize
-\begin{picture}(450,67)
-\put(78,60){\makebox(0,0){\bfseries Periodic}}
-\linethickness{0.3pt}
-\put(30,13){\line(0,1){40}}
-\put(30,13){\line(1,0){96}}
-\put(26,13){\makebox(0,0)[r]{0}}
-\put(26,33){\makebox(0,0)[r]{4}}
-\put(26,53){\makebox(0,0)[r]{8}}
-\put(30,5){\makebox(0,0){0}}
-\put(30,13.00){\circle*{3}}
-\put(54,5){\makebox(0,0){1}}
-\put(54,17.88){\circle*{3}}
-\put(78,5){\makebox(0,0){2}}
-\put(78,22.83){\circle*{3}}
-\put(102,5){\makebox(0,0){3}}
-\put(102,27.81){\circle*{3}}
-\put(126,5){\makebox(0,0){4}}
-\put(126,32.80){\circle*{3}}
-\linethickness{0.7pt}\polyline(30,13.00)(54,17.88)(78,22.83)(102,27.81)(126,32.80)
-\put(228,60){\makebox(0,0){\bfseries Shock}}
-\linethickness{0.3pt}
-\put(180,13){\line(0,1){40}}
-\put(180,13){\line(1,0){96}}
-\put(176,13){\makebox(0,0)[r]{0}}
-\put(176,33){\makebox(0,0)[r]{4}}
-\put(176,53){\makebox(0,0)[r]{8}}
-\put(180,5){\makebox(0,0){0}}
-\put(180,13.00){\circle*{3}}
-\put(204,5){\makebox(0,0){1}}
-\put(204,17.15){\circle*{3}}
-\put(228,5){\makebox(0,0){2}}
-\put(228,21.66){\circle*{3}}
-\put(252,5){\makebox(0,0){3}}
-\put(252,26.40){\circle*{3}}
-\put(276,5){\makebox(0,0){4}}
-\put(276,31.26){\circle*{3}}
-\linethickness{0.7pt}\polyline(180,13.00)(204,17.15)(228,21.66)(252,26.40)(276,31.26)
-\put(378,60){\makebox(0,0){\bfseries Step}}
-\linethickness{0.3pt}
-\put(330,13){\line(0,1){40}}
-\put(330,13){\line(1,0){96}}
-\put(326,13){\makebox(0,0)[r]{0}}
-\put(326,33){\makebox(0,0)[r]{4}}
-\put(326,53){\makebox(0,0)[r]{8}}
-\put(330,5){\makebox(0,0){0}}
-\put(330,13.00){\circle*{3}}
-\put(354,5){\makebox(0,0){1}}
-\put(354,23.13){\circle*{3}}
-\put(378,5){\makebox(0,0){2}}
-\put(378,33.20){\circle*{3}}
-\put(402,5){\makebox(0,0){3}}
-\put(402,43.23){\circle*{3}}
-\put(426,5){\makebox(0,0){4}}
-\put(426,53.25){\circle*{3}}
-\linethickness{0.7pt}\polyline(330,13.00)(354,23.13)(378,33.20)(402,43.23)(426,53.25)
-\end{picture}\par
-\captionof{figure}{Error reduction $\log_2(E_0/E)$ versus number of halvings of $h$ or $k$. Here $E_0$ is the initial $L^2$ error at 48 intervals or $k=1/16$. A rise of one unit halves the error.}\par}
-}
-\clearpage
+\vspace*{22pt}
+{\centering\setlength{\parskip}{0pt}
+{\LARGE Sonic Boom Propagation and Source Shaping\par}
+{\large AE 370 Fall 2026 Project 2\par}
+\vspace{21pt}
+{\large Yuvraj Agarwal\quad Aleksandar Bargoz\\
+Sidhant Jha\quad Dibyansh Choudhury\par}}
+\vspace{5pt}
+\input{sections/introduction}
+\input{sections/model}
+\input{sections/method}
+\input{sections/verification}
 \input{sections/results}
 \input{sections/discussion}
 \input{sections/conclusion}
 \input{sections/contributions}
 \input{sections/acknowledgments}
-\IfFileExists{references-model.bib}{%
-\IfFileExists{references-method.bib}{\bibliographystyle{plain}\bibliography{references-model,references-method}}{\bibliographystyle{plain}\bibliography{references-model}}%
-}{%
-\IfFileExists{references-method.bib}{\bibliographystyle{plain}\bibliography{references-method}}{%
-\begingroup\small\setlength{\parskip}{0pt}
-\begin{thebibliography}{9}
-\bibitem{lmcase} NASA Langley. \href{https://lbpw.larc.nasa.gov/sbpw2/propagation/lm1021/}{LM1021 propagation case}. Second AIAA Sonic Boom Prediction Workshop. Aircraft pressure cuts and standard atmosphere.
-\bibitem{pcboom} NASA. \href{https://ntrs.nasa.gov/citations/20220007177}{PCBoom Version 7 Technical Reference}. Section 3.3.1, equation 16.
-\end{thebibliography}
-\endgroup}}
+\let\originalbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}
+\bibliographystyle{report}
+\bibliography{references-model,references-method}
 \end{document}

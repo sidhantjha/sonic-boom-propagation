@@ -1,12 +1,5 @@
-\clearpage
-\section{Conclusion}
+\section{Conclusions}
 The original lost 43.1\% of its range over 5.186 km. Weakening the aft expansion gave the largest additional reduction among individual source changes.
 
 D32 gave the lowest measured range among the refined finalists, an additional 5.584\% reduction against the propagated original. Its higher positive peak and squared pressure integral make it a poor choice when all four metrics must decrease. \textbf{D21 is the preferred design under that requirement.} It reduced the range by 5.245\% and improved the other three metrics. The 0.401 Pa gap does not establish a reliable ordering by range alone.
-\heading{Reproducibility}
-\href{https://github.com/sidhantjha/sonic-boom-propagation}{\textbf{GitHub repository}\quad sidhantjha / sonic boom propagation}\par
-Reviewed commit \href{https://github.com/sidhantjha/sonic-boom-propagation/tree/c8b448448b44d5c7481c7d015043f1ecc5b7f38f}{\texttt{c8b448448b44d5c7481c7d015043f1ecc5b7f38f}}
-
-In a clean Python 3.11.18 environment install NumPy 2.4.6, SciPy 1.17.1 and Matplotlib 3.11.2. From the repository root run \texttt{python run\_all.py} to verify inputs and rebuild missing studies. The \href{https://github.com/sidhantjha/sonic-boom-propagation/blob/c8b448448b44d5c7481c7d015043f1ecc5b7f38f/docs/PROJECT.md}{reproduction guide in Section K of the project notes} lists commands for a full rebuild and a saved output check. The solver is in \texttt{src/solver.py}. The convergence, aircraft and optimization studies write their CSV tables and pressure archives to \texttt{results/tables}.
-
-\textbf{Validation status.} The local check passed through Phase 4. Phase 5 stopped at the exact comparison of regenerated D01 source knots with saved values. An independent calculation from the archived fine grid histories reproduced the four reported metrics at every saved plane. For consecutive pressure samples $x,y$ over interval $\Delta\tau$, the contribution to $J$ is $\Delta\tau(x^2+xy+y^2)/3$. This check does not certify the full pipeline.
+Applying the same refinement test to each metric confirms both D32 penalties and all four D21 gains. For example, D21 lowers the positive peak by 1.569 Pa against a threshold of 0.373 Pa. D32 raises it by 0.894 Pa against a threshold of 0.359 Pa.

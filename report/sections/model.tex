@@ -1,13 +1,9 @@
-\section{Physical model and source data}
-\label{sec:model-ibvp}
-\subsection{Near-field reference state}
+\subsection{Near field reference state}\label{sec:model-ibvp}
 
 The NASA workshop archive supplies the LM1021 cylinder cut \texttt{lm1021\_dpp.plt}, a README, and three
 atmospheric profiles \cite{model-lm1021}. The project manifest
-\texttt{data/sources.json} records the download paths and SHA-256 hashes.
-The case README specifies straight, steady, level flight at Mach $M=1.6$ and
-altitude $H=16\,764~\mathrm{m}$, with zero heading measured clockwise
-from east. The extraction radius $R_c=222.59~\mathrm{m}$ and ratio
+\texttt{data/sources.json} records the download paths and SHA 256 hashes.
+The aircraft flies level at Mach $M=1.6$ and altitude $H=16\,764~\mathrm{m}$. The extraction radius $R_c=222.59~\mathrm{m}$ and ratio
 $R_c/L=3.1299$ give $L=R_c/3.1299$, a reference length of $71.1173~\mathrm{m}$.
 
 We use the dry reference state at cruise throughout the path. The two
@@ -34,9 +30,9 @@ $\gamma=1.4$, we obtain
 The file contains 3,725 pairs of axial position $X$ in metres and
 dimensionless pressure ratio $\eta$ (file label $dp/p$) on 19 rolls
 from $-90^\circ$ to $90^\circ$ in $10^\circ$ increments.
-We use the $0^\circ$ under-track cut (199 points) and the
-$\pm30^\circ$ off-track cuts (198 points each). The latter two coincide
-in the archive and thus provide only one distinct off-track waveform.
+We use the $0^\circ$ undertrack cut (199 points) and the
+$\pm30^\circ$ offtrack cuts (198 points each). The latter two coincide
+in the archive and thus provide only one distinct offtrack waveform.
 Roll locates a cut on the cylinder.
 
 Let $s$ denote distance in metres along the acoustic path, starting at
@@ -51,7 +47,7 @@ as the time origin at $s=0$ gives
  \tau_i=(X_i-X_0)/U,\qquad X_i=X_0+U\tau_i .
 \]
 This conversion uses the axial speed because $X$ measures distance
-along the flight direction. A fixed-radius shift of the axial datum
+along the flight direction. A fixed radius shift of the axial datum
 cancels in $X_i-X_0$.
 
 We define $p=p_{\rm total}-p_0$ in pascals and interpret $\eta$ as the
@@ -59,6 +55,9 @@ CFD perturbation divided by freestream pressure. The archived README
 does not specify the exact CFD freestream pressure. Identifying it with
 the interpolated $p_0$ gives $p_i=p_0\eta_i$ and $\eta_i=p_i/p_0$.
 Consequently all dimensional pressures depend on this reference choice.
+
+\subsection{Physical scope}
+The cylinder radius locates the CFD samples. The cruise altitude sets the air properties. Neither sets the modeled travel distance. We follow a plane wave for 5.186 km beyond the cylinder in a uniform medium. The workshop ground reflection factor of 1.9 \cite{model-lm1021} therefore plays no role.
 
 \subsection{Propagation equation}
 We assume a plane progressive wave in a homogeneous, quiescent,
@@ -90,7 +89,7 @@ $\mathrm{Pa\,m^{-1}}$. The positive coefficient $D_{\rm eff}$ has units
 $\mathrm{s^2\,m^{-1}}$. It controls smoothing of steep fronts and has
 no calibration to measured atmospheric absorption.
 
-\subsection{Scales and initial-boundary data}
+\subsection{Scales and initial boundary data}
 A common pressure scale preserves amplitude differences between rolls.
 We choose
 \[
@@ -120,43 +119,12 @@ For each roll $\theta\in\{-30^\circ,0^\circ,30^\circ\}$,
 $I_\theta$ interpolates the ordered, nonuniform knots
 $((X_i-X_0)/L,100\eta_i)$ linearly. We add a zero knot 0.01 in $\xi$
 before the first and after the last sample and extend by zero beyond
-them. The ramps retain the off-track first value $\eta_1=-2\times10^{-6}$
+them. The ramps retain the offtrack first value $\eta_1=-2\times10^{-6}$
 and make the initial data compatible with both boundaries.
-Long linear segments across sparse tail samples contribute to
-$P_*^2T_*\int u^2\,d\xi$. Grid refinement cannot recover missing
-structure within these segments.
+Refinement cannot recover structure between sparse tail samples.
 
-Source shaping replaces only $I_0$. Gaussian windows of standard
-deviation 0.13 in $\xi$ weight separate compression and expansion
-gains $g_\pm\in[-0.45,0.45]$ about the original extrema. A spacing
-control $q\in[-0.25,0.25]$ multiplies their anchor separation by
-$1+2q$. Rescaling the two signs separately and translating the shaped
-source preserve signed area, squared integral, squared-pressure
-centroid and padded span. These constraints preclude a trivial reduction
-by uniform attenuation. The changes have no established mapping to
-aircraft geometry.
 
-The screening range is $10^{-4}\leq\nu\leq5\times10^{-3}$.
 Aircraft runs use $\nu\in\{0.0001,0.001,0.0015,0.002\}$.
 The baseline $\nu=0.001$ corresponds to
 $D_{\rm eff}=\nu T_*^2/S_*=4.376\times10^{-9}~\mathrm{s^2\,m^{-1}}$.
 Outputs occur at $\sigma=0,0.25,0.5,1$.
-
-\subsection{Limits of interpretation}
-The zero boundaries approximate an undisturbed exterior. Because
-diffusion has infinite support, their influence must be checked by
-widening the interval at fixed grid spacing. Numerical diffusion also
-broadens steep fronts. In the recorded under-track refinement to
-65,537 nodes, the worst baseline bulk change was 0.518\%, whereas
-the worst front change was 6.839\%, above the 5\% target. Successive-grid changes measure sensitivity to refinement and give no guaranteed bound on absolute error. Gradients
-and equivalent front widths therefore remain diagnostic. At
-$\nu=10^{-4}$ even the bulk comparison remained unresolved, so we
-exclude that case from quantitative mitigation claims.
-
-The endpoint is 5.186~km of modeled travel beyond the cylinder. This path length is neither a vertical descent nor a horizontal ground range.
-There is no altitude evolution, geometric spreading, ray tracing,
-refraction, wind, turbulence, molecular relaxation or surface reflection.
-The workshop's profile-dependent ground endpoint and reflection factor
-of 1.9 \cite{model-lm1021} are unused. The resulting pressures describe
-waveform evolution along the prescribed path and support no inference
-of measured ground pressure, footprint or perceived loudness.

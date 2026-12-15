@@ -1,0 +1,787 @@
+\documentclass[11pt,letterpaper]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,graphicx,pict2e,caption}
+\usepackage[hidelinks]{hyperref}
+\captionsetup{hypcap=false,labelsep=quad,font=small,labelfont=normalfont,skip=6pt}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\renewcommand{\arraystretch}{1.08}
+\hyphenpenalty=10000 \exhyphenpenalty=10000
+\raggedbottom
+\setlength{\emergencystretch}{2em}
+\setlength{\abovedisplayshortskip}{5pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\widowpenalty=10000
+\clubpenalty=10000
+\begin{document}
+\vspace*{22pt}
+{\centering\setlength{\parskip}{0pt}
+{\LARGE Sonic Boom Propagation and Source Shaping\par}
+{\large AE 370 Fall 2026 Project 2\par}
+\vspace{21pt}
+{\large Yuvraj Agarwal\quad Aleksandar Bargoz\\
+Sidhant Jha\quad Dibyansh Choudhury\par}}
+\vspace{5pt}
+\section{Engineering premise}
+\label{sec:model-intro}
+\textbf{Abstract.} How much pressure reduction can source shaping add to natural propagation? Over 5.186 km in a homogeneous Burgers model, the original NASA LM1021 pressure range fell from 208.00 to 118.34 Pa. This 43.1\% attenuation required no source change. Of 75 signatures, 52 met the source constraints. We refined the two leading modifications. D32 reduced the propagated range by a further 5.584\% to 111.73 Pa, but increased the positive peak and squared pressure integral. D21 reduced all four metrics and reached 112.13 Pa. Their 0.401 Pa separation is smaller than their combined grid changes. Both range reductions exceed the numerical threshold. The results do not establish a ground loudness benefit.
+
+\subsection{Question and engineering relevance}
+A supersonic aircraft produces compressions and expansions along
+its length. Their spacing affects the resulting boom. A stronger compression
+can overtake a weaker one ahead of it, steepening the pressure rise even as
+dissipation smooths the waveform. A design change that lowers a peak near
+the aircraft may therefore have a different effect farther along the path.
+We use computational fluid dynamics (CFD) pressure data from the Lockheed Martin LM1021 case~\cite{model-lm1021}.
+
+We track the positive peak, the magnitude of the negative trough, their sum
+(the peak to peak pressure range), and the squared pressure integral
+$\int p^2\,d\tau$ over the waveform. The last quantity weights both
+amplitude and duration and has units of $\mathrm{Pa^2\,s}$. Three questions
+guide the study.
+\begin{enumerate}
+\item How do these four quantities evolve along a prescribed path for
+the undertrack and offtrack signatures?
+\item How sensitive are these quantities to constrained changes in compression,
+expansion and feature spacing, and to the effective diffusion coefficient?
+\item Do reductions in pressure range persist under refinement
+and exceed the numerical uncertainty estimated from grid differences?
+\end{enumerate}
+
+\subsection{Why numerical integration is required}
+The CFD samples specify a waveform at one station. Its subsequent
+evolution depends on the order and separation of features, information
+that the four metrics alone discard. Local pressure controls the shift
+in arrival time while diffusion couples neighboring times. An exact
+traveling front cannot represent the interacting features of an arbitrary
+sampled source on a bounded interval. Even a series solution would
+require numerical evaluation for each modified source. We therefore
+solve an initial boundary value problem (IBVP) numerically, advancing
+in path length on a finite interval of retarded time. Refining the
+waveform grid and propagation step separately helps distinguish the
+effects of shaping from numerical smoothing.
+\subsection{Near field reference state}\label{sec:model-ibvp}
+
+The NASA workshop archive supplies the LM1021 cylinder cut \texttt{lm1021\_dpp.plt}, a README, and three
+atmospheric profiles \cite{model-lm1021}. The project manifest
+\texttt{data/sources.json} records the download paths and SHA 256 hashes.
+The aircraft flies level at Mach $M=1.6$ and altitude $H=16\,764~\mathrm{m}$. The extraction radius $R_c=222.59~\mathrm{m}$ and ratio
+$R_c/L=3.1299$ give $L=R_c/3.1299$, a reference length of $71.1173~\mathrm{m}$.
+
+We use the dry reference state at cruise throughout the path. The two
+weather profiles and the humidity table play no role in this calculation.
+On the altitude scale of \texttt{standard\_atmo.txt}, the levels bracketing
+cruise have the same temperature, $T_0=216.6502~\mathrm{K}$. Hydrostatic
+balance in isothermal ideal gas makes $\ln p_0$ linear in altitude.
+Interpolating the tabulated endpoint pressures gives
+\[
+ w=\frac{16\,764-11\,000}{20\,000-11\,000},\qquad
+ p_0=22\,679.54\left(\frac{5\,497.27}{22\,679.54}\right)^w
+ \mathrm{Pa}=9\,150.59~\mathrm{Pa}.
+\]
+With $R_{\rm air}=287.05287~\mathrm{J\,kg^{-1}\,K^{-1}}$ and
+$\gamma=1.4$, we obtain
+\[
+ \rho_0=\frac{p_0}{R_{\rm air}T_0}\simeq0.147139~\mathrm{kg\,m^{-3}},
+\]
+\[ c_0=\sqrt{\gamma R_{\rm air}T_0}\simeq295.070~\mathrm{m\,s^{-1}},
+ \quad U=Mc_0\simeq472.111~\mathrm{m\,s^{-1}}.
+\]
+
+\subsection{From cylinder samples to a pressure history}
+The file contains 3,725 pairs of axial position $X$ in metres and
+dimensionless pressure ratio $\eta$ (file label $dp/p$) on 19 rolls
+from $-90^\circ$ to $90^\circ$ in $10^\circ$ increments.
+We use the $0^\circ$ undertrack cut (199 points) and the
+$\pm30^\circ$ offtrack cuts (198 points each). The latter two coincide
+in the archive and thus provide only one distinct offtrack waveform.
+Roll locates a cut on the cylinder.
+
+Let $s$ denote distance in metres along the acoustic path, starting at
+$s=0$ on the extraction cylinder. Retarded time
+$\tau=t-t_{\rm ref}-s/c_0$ is measured in seconds and increases toward later arrivals at fixed $s$.
+The workshop streamwise axis points aft \cite{model-anderson}.
+For a steady pattern translating through still air, a stationary probe
+therefore samples increasing $X$ at rate $U$. Choosing the first sample
+as the time origin at $s=0$ gives
+\[
+ X_0=273.0424161~\mathrm{m},\qquad
+ \tau_i=(X_i-X_0)/U,\qquad X_i=X_0+U\tau_i .
+\]
+This conversion uses the axial speed because $X$ measures distance
+along the flight direction. A fixed radius shift of the axial datum
+cancels in $X_i-X_0$.
+
+We define $p=p_{\rm total}-p_0$ in pascals and interpret $\eta$ as the
+CFD perturbation divided by freestream pressure. The archived README
+does not specify the exact CFD freestream pressure. Identifying it with
+the interpolated $p_0$ gives $p_i=p_0\eta_i$ and $\eta_i=p_i/p_0$.
+Consequently all dimensional pressures depend on this reference choice.
+
+\subsection{Physical scope}
+The cylinder radius locates the CFD samples. The cruise altitude sets the air properties. Neither sets the modeled travel distance. We follow a plane wave for 5.186 km beyond the cylinder in a uniform medium. The workshop ground reflection factor of 1.9 \cite{model-lm1021} therefore plays no role.
+
+\subsection{Propagation equation}
+We assume a plane progressive wave in a homogeneous, quiescent,
+calorically perfect gas. The maximum initial $|p|/p_0$ for the selected
+unmodified cuts is 0.014001. To first order in this small perturbation,
+the phase speed follows the weakly nonlinear relation in
+\cite[Sec.~3.3.1, Eq.~(16)]{model-pcboom},
+\[
+ c(p)\simeq c_0\left(1+\frac{\beta p}{\gamma p_0}\right),
+ \qquad \beta=(\gamma+1)/2=1.2.
+\]
+Since $\rho_0c_0^2=\gamma p_0$, a characteristic satisfies
+\[
+ \frac{d\tau}{ds}=\frac{1}{c(p)}-\frac{1}{c_0}
+ \simeq -Ap,\qquad A=\frac{\beta}{\rho_0 c_0^3}
+ \simeq3.17453\times10^{-7}~\mathrm{s\,Pa^{-1}\,m^{-1}} .
+\]
+Thus positive perturbations move toward earlier arrivals and negative
+ones toward later arrivals. Transport at this speed gives
+$p_s-Ap\,p_\tau=0$ in the absence of losses. Writing the nonlinear
+term in conservative form and adding constant effective diffusion gives
+\begin{equation}
+ p_s+\frac{\partial}{\partial\tau}\left(-\frac{A p^2}{2}\right)
+ =D_{\rm eff}p_{\tau\tau}.
+ \label{eq:model-dimensional}
+\end{equation}
+Here $p_s$ holds $\tau$ fixed. Each term has units
+$\mathrm{Pa\,m^{-1}}$. The positive coefficient $D_{\rm eff}$ has units
+$\mathrm{s^2\,m^{-1}}$. It controls smoothing of steep fronts and has
+no calibration to measured atmospheric absorption.
+
+\subsection{Scales and initial boundary data}
+A common pressure scale preserves amplitude differences between rolls.
+We choose
+\[
+ T_*=\frac{L}{U}=0.15064~\mathrm{s},\quad
+ P_*=0.01p_0=91.506~\mathrm{Pa},\quad
+ S_*=\frac{T_*}{A P_*}=5\,185.64~\mathrm{m}.
+\]
+Substitute $\tau=T_*\xi$, $s=S_*\sigma$ and $p=P_*u$ into
+Eq.~(\ref{eq:model-dimensional}) and divide by $P_*/S_*$. This yields
+\[
+ u_\sigma+\frac{A P_* S_*}{T_*}
+ \frac{\partial}{\partial\xi}\left(-\frac{u^2}{2}\right)
+ =\frac{D_{\rm eff} S_*}{T_*^2}u_{\xi\xi}.
+\]
+The nonlinear prefactor equals one, so the flux is $f(u)=-u^2/2$ and the local transport speed is $f'(u)=-u$. Setting
+$\nu=D_{\rm eff}S_*/T_*^2$ gives the dimensionless IBVP
+\begin{equation}
+\begin{array}{rll}
+ u_\sigma+\partial_\xi(-u^2/2)&=\nu u_{\xi\xi},
+ &-3<\xi<7,\quad 0<\sigma\leq1,\\
+ u(\xi,0)&=I_\theta(\xi),&-3\leq\xi\leq7,\\
+ u(-3,\sigma)=u(7,\sigma)&=0,&0\leq\sigma\leq1 .
+\end{array}
+\label{eq:model-ibvp}
+\end{equation}
+For each roll $\theta\in\{-30^\circ,0^\circ,30^\circ\}$,
+$I_\theta$ interpolates the ordered, nonuniform knots
+$((X_i-X_0)/L,100\eta_i)$ linearly. We add a zero knot 0.01 in $\xi$
+before the first and after the last sample and extend by zero beyond
+them. The ramps retain the offtrack first value $\eta_1=-2\times10^{-6}$
+and make the initial data compatible with both boundaries.
+Refinement cannot recover structure between sparse tail samples.
+
+
+Aircraft runs use $\nu\in\{0.0001,0.001,0.0015,0.002\}$.
+The baseline $\nu=0.001$ corresponds to
+$D_{\rm eff}=\nu T_*^2/S_*=4.376\times10^{-9}~\mathrm{s^2\,m^{-1}}$.
+Outputs occur at $\sigma=0,0.25,0.5,1$.
+\section{Numerical method}\label{sec:method}
+The characteristic speed $-u$ brings the sides of a rising pressure transition together. We use a conservative flux with dissipation to control oscillations. This choice broadens fronts, so we test pressure extrema and slopes separately.
+
+\subsection{From the balance law to a nodal update}
+Following the method of lines in Lectures 20 and 21~\cite{method-ae20,method-ae21},
+we discretize $\xi$ first and then advance the resulting initial value
+problem in $\sigma$. Thus $(h,k)$ play the roles of $(\Delta x,\Delta t)$.
+Let $\xi_j=-3+jh$, $h=10/N$, $0\le j\le N$, and let $U_j$ approximate
+$u(\xi_j,\sigma)$. Integration of $u_\sigma+(f-\nu u_\xi)_\xi=0$ over
+a width $h$ centered on an interior node gives the incoming minus
+outgoing flux divided by $h$ for the rate of change of the cell average.
+Represent that average by the midpoint value (an $O(h^2)$ difference
+for smooth data). With constant left and right states, use a Rusanov
+flux~\cite{method-rusanov} with one global speed $a$ per stage and a
+centered secant for the diffusive flux.
+\begin{align}
+ G_{j+1/2}(U;a)&=-\tfrac14(U_j^2+U_{j+1}^2)
+ -\left(\tfrac a2+\tfrac{\nu}{h}\right)(U_{j+1}-U_j),\\
+ L_j(U;a)&=\frac{G_{j-1/2}-G_{j+1/2}}{h}
+ =-\frac{f(U_{j+1})-f(U_{j-1})}{2h}
+ +\left(\nu+\frac{ah}{2}\right)
+ \frac{U_{j+1}-2U_j+U_{j-1}}{h^2}.\label{eq:method-space}
+\end{align}
+The stage maximum $a=\max_j|U_j|$ bounds $|f'|$. Each internal face enters adjacent updates with opposite signs.
+
+\subsection{Marching and stability}
+Write $k=\sigma_{n+1}-\sigma_n$. Let $B_s$ set both endpoints to
+the prescribed traces at $s$, leaving the interior unchanged. For
+LM1021 these traces vanish. Periodic tests wrap the flux indices,
+omit the repeated endpoint and take $B_s$ as the identity. The two
+strong stability preserving Runge Kutta stages~\cite{method-ssprk} are
+\begin{align}
+ V &= B_{\sigma_{n+1}}\bigl[U^n+kL(U^n;a_n)\bigr],\\
+ U^{n+1}&=B_{\sigma_{n+1}}\bigl[\tfrac12 U^n+
+                 \tfrac12\{V+kL(V;a_V)\}\bigr].
+\end{align}
+The second residual sees the new traces. Applying $B$ again prevents
+the average from mixing old and new endpoint values.
+
+With the endpoint traces substituted into the interior equations,
+write $U'=F(\sigma,U)$. Eliminating $V$ from the final average gives Heun's method
+from Lecture 10~\cite{method-ae10}. With $F_n=F(\sigma_n,U^n)$,
+\[
+ U^{n+1}=U^n+\tfrac{k}{2}\bigl[F_n+
+ F(\sigma_n+k,U^n+kF_n)\bigr].
+\]
+
+
+For the forward Euler update, freeze $a$ at its stage value and write $H_j=U_j+kL_j$, $C=ak/h$,
+$r=\nu k/h^2$. Differentiation of~\eqref{eq:method-space} gives
+\[
+ \frac{\partial H_j}{\partial U_j}=1-C-2r,\qquad
+ \frac{\partial H_j}{\partial U_{j\pm1}}=
+ r+\frac{k}{2h}\bigl(a\mp f'(U_{j\pm1})\bigr).
+\]
+On the stage range all three derivatives are nonnegative if
+$C+2r\le1$. Comparing with the two constant states at the extrema
+using this same $a$ bounds the update between them. This argument
+applies separately to each stage, even when $a$ changes. The final
+convex average preserves the bound extended to include imposed traces.
+Separate limits on $C$ and $2r$ would let their sum exceed one.
+The implementation reserves a margin by requiring
+\[
+ k\left(\frac{a}{h}+\frac{2\nu}{h^2}\right)\le0.8 .
+\]
+
+\subsection{Absolute stability}
+For a complementary check, freeze the speed and linearize the
+interior equations at one stage. Let $J$ be the Jacobian with $a$
+held fixed and $d=a/h+2\nu/h^2$. Each column $j$ has diagonal
+$-d$ and at most two off diagonal entries
+$d/2\pm f'(U_j)/(2h)$. These are nonnegative and sum to at most $d$
+because a prescribed endpoint removes a row. Thus for $kd\le1$,
+$I+kJ$ has nonnegative entries and column sums at most one.
+Every eigenvalue $\lambda$ of $J$ therefore satisfies
+$|1+k\lambda|\le\|I+kJ\|_1\le1$.
+Applying the two stages to $y'=\lambda y$ as in
+Lectures 12 and 21~\cite{method-ae12,method-ae21} gives
+\[
+ w=k\lambda,\qquad R(w)=1+w+\tfrac12 w^2
+ =\tfrac12\bigl[1+(1+w)^2\bigr],\qquad |R(w)|\le1.
+\]
+This places the frozen modes inside Heun's stability region.
+The stage bound above handles the changing speeds and boundary
+data in the actual nonlinear calculation.
+
+\subsection{Consistency and accuracy}
+Taylor expansion of the centered differences about $\xi_j$ yields
+\[
+ L_j-u_\sigma=\underbrace{\tfrac12 ah}_{\nu_{\rm num}}u_{\xi\xi}
+ +h^2\left(\tfrac{\nu}{12}u_{\xi\xi\xi\xi}
+ -\tfrac16\partial_\xi^3 f(u)\right)+O(h^3).
+\]
+The effective diffusion stencil is second order. The added viscosity
+makes the spatial residual first order for bounded nonzero $a$.
+Its ratio to $\nu$ measures smoothing in smooth regions and varies
+with the stage maximum. This expansion cannot predict the thickness
+of an unresolved front.
+
+For a smooth fixed grid operator, expanding the second residual gives
+$F(\sigma+k,U+kF)=F+k(F_\sigma+F_U F)+O(k^2)$.
+The averaged step therefore agrees with the exact expansion through
+$k^2 U''/2$. Here $F_U$ is the Jacobian of the spatial residual.
+Let $\Phi_k$ denote the Heun update starting from exact semidiscrete
+data. In Lecture 11's convention~\cite{method-ae11}, the truncation
+error is the one step defect divided by the step size,
+\[
+ \tau_n=\frac{U(\sigma_n+k)-\Phi_k(\sigma_n,U(\sigma_n))}{k}
+       =\frac{O(k^3)}{k}=O(k^2).
+\]
+Stable accumulation over fixed distance gives second order global
+accuracy in $k$. The expected smooth error is consequently
+$O(h+k^2)$, subject to stability and compatible traces. The fixed speed
+test isolates this rate without switches in the maximizing node.
+
+\subsection{Algorithm and computational work}
+The code in \texttt{src/solver.py} implements both stages without an external integrator.
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
+\item Sample the padded, piecewise linear source on the uniform grid.
+Check initial endpoint compatibility and sort the distinct output planes,
+including the final plane.
+\item Until the next plane is reached, cap the stable step by the remaining
+distance and any study cap. Without a cap, split a remainder up to
+10\% over the limit in half to avoid a tiny last step. Include the proposed endpoint magnitudes
+in the stability bound and shorten and retry if necessary.
+\item Compute $V$, recompute the speed from $V$ (or use the fixed study
+bound), check stability again and complete the step. Reject nonfinite
+states. Record the step extrema and maximum stability number.
+\item Save the state at the plane and repeat for the remaining planes.
+\end{enumerate}
+For $M$ steps and $P$ output planes, work scales as $O(MN)$, working storage as $O(N)$ and output storage as $O(PN)$. Halving $h$ costs roughly four times as much under the advection limit and eight times as much under the diffusion limit. The baseline required 30,355 and 114,415 steps on 32,769 and 65,537 nodes. This cost motivates screening on coarser grids.
+\section{Correct implementation and verification}\label{sec:method-verification}
+Two independent solutions test the equation and boundary treatment.
+Separate refinements then measure the orders derived in
+Section~\ref{sec:method}. The final test asks which observables of the
+sampled aircraft signatures survive refinement.
+
+\subsection{Exact solutions and conservation}
+For the periodic test on $[0,2\pi)$ take $\nu=0.08$ and
+$\phi=1+0.55e^{-\nu\sigma}\cos\xi>0$. Since
+$\phi_\sigma=\nu\phi_{\xi\xi}$, $w=\log\phi$ satisfies
+$w_\sigma=\nu(w_{\xi\xi}+w_\xi^2)$. Differentiating shows that
+$u=2\nu w_\xi$ satisfies $u_\sigma=\nu u_{\xi\xi}+uu_\xi$.
+The positive sign in this Cole Hopf substitution tests the negative
+convective flux.
+
+For a moving viscous shock put $z=\xi-v\sigma$, $u=U(z)$ and
+$(u_L,u_R)=(-0.2,0.8)$. Integration from the left state gives
+$\nu U'=f(U)-f(u_L)-v(U-u_L)$. Requiring $U'=0$ at the right
+state fixes $v=-(u_L+u_R)/2=-0.3$. Separation of the resulting
+first order equation gives, with $\Delta=u_R-u_L$,
+\[
+ \nu U'=\tfrac12(U-u_L)(u_R-U),\qquad
+ U(z)=\frac{u_L+u_R}{2}+\frac{\Delta}{2}
+          \tanh\left(\frac{\Delta z}{4\nu}\right).
+\]
+This increasing profile moves left. The run uses $\nu=0.05$ on
+$[-3,3]$ with both endpoint traces evaluated from $U$.
+Both tests start from exact nodal data. Figure~\ref{fig:method-exact} locates the largest errors.
+
+\begin{center}\begin{minipage}{\linewidth}\centering\setlength{\unitlength}{1pt}\footnotesize\begin{picture}(450,102)
+\put(119,92){\makebox(0,0){\bfseries Periodic $10^4 e$}}
+\linethickness{0.3pt}\put(32,15){\line(0,1){62}}\put(32,46){\line(1,0){174}}
+\put(28,15){\makebox(0,0)[r]{$-1$}}
+\put(32,5){\makebox(0,0){$0$}}
+\put(28,46){\makebox(0,0)[r]{$0$}}
+\put(119,5){\makebox(0,0){$\pi$}}
+\put(28,77){\makebox(0,0)[r]{$1$}}
+\put(206,5){\makebox(0,0){$2\pi$}}
+\linethickness{0.85pt}\polyline(32.00,46.00)(46.68,46.11)(56.47,46.71)(64.35,47.98)(67.89,48.92)(71.15,50.08)(76.86,52.97)(82.30,56.95)(87.19,61.64)(95.89,71.23)(98.88,73.92)(100.51,74.96)(101.87,75.52)(103.23,75.74)(104.59,75.57)(106.49,74.59)(108.40,72.64)(110.30,69.70)(112.20,65.78)(115.74,56.30)(123.35,32.53)(125.25,27.51)(127.16,23.32)(129.06,20.10)(130.96,17.87)(132.87,16.62)(134.77,16.26)(136.13,16.48)(137.49,17.04)(140.48,19.20)(143.20,21.90)(151.62,31.21)(156.79,35.95)(161.41,39.20)(166.31,41.69)(169.57,42.91)(173.10,43.90)(181.26,45.26)(191.05,45.88)(205.73,46.00)
+\put(341,92){\makebox(0,0){\bfseries Moving shock $10^3 e$}}
+\linethickness{0.3pt}\put(254,15){\line(0,1){62}}\put(254,46){\line(1,0){174}}
+\put(250,15){\makebox(0,0)[r]{$-6$}}
+\put(254,5){\makebox(0,0){$-3$}}
+\put(250,46){\makebox(0,0)[r]{$0$}}
+\put(341,5){\makebox(0,0){$0$}}
+\put(250,77){\makebox(0,0)[r]{$6$}}
+\put(428,5){\makebox(0,0){$3$}}
+\linethickness{0.85pt}\polyline(254.00,46.00)(308.67,46.06)(314.32,46.39)(317.80,47.21)(319.54,48.11)(321.13,49.46)(322.44,51.11)(323.75,53.41)(326.06,59.58)(329.98,73.75)(330.85,75.60)(331.28,75.95)(331.57,75.92)(332.15,75.11)(332.74,73.19)(333.89,65.79)(336.94,32.79)(338.10,22.69)(339.12,17.60)(339.55,16.52)(340.13,16.01)(340.86,16.63)(341.58,18.30)(345.50,32.51)(347.81,38.65)(349.12,40.94)(350.57,42.72)(352.17,44.00)(354.19,44.96)(357.82,45.69)(363.76,45.96)(428.00,46.00)
+\end{picture}\par\captionof{figure}{Signed error $e=u_{\rm computed}-u_{\rm exact}$ versus $\xi$ at the final test planes. The shock error concentrates near the front at $\xi=-0.18$.}\label{fig:method-exact}\par\end{minipage}\end{center}
+
+For error $e$ relative to exact samples $q$, use
+$E_p=(\sum_j w_j|e_j|^p)^{1/p}$ for $p=1,2$ and
+$E_\infty=\max_j|e_j|$. Weights are $h$ except for half weights at
+the two closed domain endpoints. Both normalized errors below clear
+the respective limits of $0.5\%$ and $1\%$.
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
+\begin{tabular}{lrrrrr}
+Case & Nodes & $\sigma_f$ & $E_2$ & $E_2/\|q\|_2$ &
+$E_\infty/(\max q-\min q)$\\
+Periodic & 640 & 1 & $1.177\times10^{-4}$ & $0.0732\%$ & $0.0509\%$\\
+Moving shock & 1,201 & 0.6 & $3.726\times10^{-3}$ & $0.2604\%$ & $0.5805\%$\\
+\end{tabular}\par\captionof{table}{Errors against the two exact solutions at the final test planes.}\end{minipage}\end{center}
+
+
+Summing the interior residual gives $h\sum_{j=1}^{N-1}L_j=
+G_{1/2}-G_{N-1/2}$. Thus the change of interior mass is $k$ times
+the average of the two stage flux imbalances. Zero Dirichlet values
+alone do not force these fluxes to vanish. In the periodic case all
+faces cancel. Over 600 steps on 480 periodic nodes, maximum sampled
+mass drift divided by initial absolute mass was $2.63\times10^{-16}$.
+Multiplying the PDE by $2u$ and integrating by parts under periodic
+conditions gives $d\int u^2\,d\xi/d\sigma=-2\nu\int u_\xi^2\,d\xi$.
+The discrete squared integral decreased from 0.92677 to 0.87921
+across 41 saved planes. Numerical viscosity contributes to this decay.
+A separate one step test with prescribed traces recovered the hand
+calculation $0.3622208$ at the interior node.
+
+\subsection{Separating spatial and propagation errors}
+Lecture 21 separates the two terms in the method of lines error
+estimate~\cite{method-ae21}. We suppress step error for the spatial
+test. For the temporal test we cancel the common spatial bias by
+using a time refined reference on the same grid, whereas the lecture
+uses a sufficiently fine spatial grid with an exact PDE reference.
+
+For each exact solution, double the interval count from 48 through
+768. At each grid compare runs capped at one half and one quarter
+of the initial safe step. Use the latter for the PDE error. The
+step induced difference divided by that error was at most $0.0215\%$
+for the periodic case and $0.0529\%$ for the shock across the tested
+norms and grids. Both are below the $1\%$ budget.
+
+For step refinement keep 48 periodic nodes and fix $a=\max_j|U_j^0|$.
+Halve $k$ from $1/16$ through $1/256$ and compare at $\sigma=1$
+with the same discrete system at $k=1/8192$. Changing the reference
+to $1/4096$ shifted the solution by at most $0.293\%$ of the finest
+test error across norms. The finest $E_2$ against the reference was
+$3.36\times10^{-9}$, while the reference itself differed from the
+exact PDE solution by $1.62\times10^{-3}$. That spatial error would
+mask the temporal rate.
+
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
+\begin{tabular}{lrrr}
+Fitted slope, finest four levels
+ & $p=1$ & $p=2$ & $p=\infty$\\
+Periodic, varying $h$ & 0.9939 & 0.9943 & 0.9943\\
+Moving shock, varying $h$ & 0.9628 & 0.9410 & 0.9159\\
+Periodic, varying $k$ & 2.0065 & 2.0078 & 2.0092\\
+\end{tabular}\par\captionof{table}{Observed convergence orders from the four finest levels.}\end{minipage}\end{center}
+
+The following absolute $E_2$ errors use the exact solution for spatial tests and the refined solution on the same grid for step tests.
+
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
+\begin{tabular}{rrrrr}
+Intervals & Periodic & Shock & Step $k$ & Step error\\
+48 & $1.526\times10^{-3}$ & $7.264\times10^{-2}$ & $1/16$ & $8.906\times10^{-7}$\\
+96 & $7.752\times10^{-4}$ & $4.085\times10^{-2}$ & $1/32$ & $2.186\times10^{-7}$\\
+192 & $3.904\times10^{-4}$ & $2.186\times10^{-2}$ & $1/64$ & $5.417\times10^{-8}$\\
+384 & $1.959\times10^{-4}$ & $1.134\times10^{-2}$ & $1/128$ & $1.348\times10^{-8}$\\
+768 & $9.809\times10^{-5}$ & $5.781\times10^{-3}$ & $1/256$ & $3.360\times10^{-9}$
+\end{tabular}\par\captionof{table}{Absolute $L^2$ errors under separate spatial and step refinement.}\end{minipage}\end{center}
+
+The slopes come from least squares fits of $\log E_p$ against $\log h$ or $\log k$. All slopes are within $0.15$ of their expected values
+(Figure~\ref{fig:method-rates}). For the shock, the pairwise order
+$\log_2[E_2(h)/E_2(h/2)]$ increases from 0.830 to 0.972 as refinement
+resolves the transition. The largest recorded $C+2r$ was 0.8 to roundoff.
+
+\begin{center}\begin{minipage}{\linewidth}\centering\setlength{\unitlength}{1pt}\footnotesize
+\begin{picture}(450,67)
+\put(78,60){\makebox(0,0){\bfseries Periodic}}
+\linethickness{0.3pt}
+\put(30,13){\line(0,1){40}}
+\put(30,13){\line(1,0){96}}
+\put(26,13){\makebox(0,0)[r]{0}}
+\put(26,33){\makebox(0,0)[r]{4}}
+\put(26,53){\makebox(0,0)[r]{8}}
+\put(30,5){\makebox(0,0){0}}
+\put(30,13.00){\circle*{3}}
+\put(54,5){\makebox(0,0){1}}
+\put(54,17.88){\circle*{3}}
+\put(78,5){\makebox(0,0){2}}
+\put(78,22.83){\circle*{3}}
+\put(102,5){\makebox(0,0){3}}
+\put(102,27.81){\circle*{3}}
+\put(126,5){\makebox(0,0){4}}
+\put(126,32.80){\circle*{3}}
+\linethickness{0.7pt}\polyline(30,13.00)(54,17.88)(78,22.83)(102,27.81)(126,32.80)
+\put(228,60){\makebox(0,0){\bfseries Shock}}
+\linethickness{0.3pt}
+\put(180,13){\line(0,1){40}}
+\put(180,13){\line(1,0){96}}
+\put(176,13){\makebox(0,0)[r]{0}}
+\put(176,33){\makebox(0,0)[r]{4}}
+\put(176,53){\makebox(0,0)[r]{8}}
+\put(180,5){\makebox(0,0){0}}
+\put(180,13.00){\circle*{3}}
+\put(204,5){\makebox(0,0){1}}
+\put(204,17.15){\circle*{3}}
+\put(228,5){\makebox(0,0){2}}
+\put(228,21.66){\circle*{3}}
+\put(252,5){\makebox(0,0){3}}
+\put(252,26.40){\circle*{3}}
+\put(276,5){\makebox(0,0){4}}
+\put(276,31.26){\circle*{3}}
+\linethickness{0.7pt}\polyline(180,13.00)(204,17.15)(228,21.66)(252,26.40)(276,31.26)
+\put(378,60){\makebox(0,0){\bfseries Step}}
+\linethickness{0.3pt}
+\put(330,13){\line(0,1){40}}
+\put(330,13){\line(1,0){96}}
+\put(326,13){\makebox(0,0)[r]{0}}
+\put(326,33){\makebox(0,0)[r]{4}}
+\put(326,53){\makebox(0,0)[r]{8}}
+\put(330,5){\makebox(0,0){0}}
+\put(330,13.00){\circle*{3}}
+\put(354,5){\makebox(0,0){1}}
+\put(354,23.13){\circle*{3}}
+\put(378,5){\makebox(0,0){2}}
+\put(378,33.20){\circle*{3}}
+\put(402,5){\makebox(0,0){3}}
+\put(402,43.23){\circle*{3}}
+\put(426,5){\makebox(0,0){4}}
+\put(426,53.25){\circle*{3}}
+\linethickness{0.7pt}\polyline(330,13.00)(354,23.13)(378,33.20)(402,43.23)(426,53.25)
+\end{picture}\par
+\captionof{figure}{Error reduction $\log_2(E_0/E)$ versus number of halvings of $h$ or $k$. Here $E_0$ is the initial $L^2$ error at 48 intervals or $k=1/16$. A rise of one unit halves the error.}\label{fig:method-rates}\par\end{minipage}\end{center}
+
+\subsection{Which aircraft metrics are resolved?}
+Sample the same padded knot interpolant on each grid. For each metric
+$Q$, compute $|Q_f-Q_c|/|Q_f|$ for consecutive fine and coarse grids.
+Take the maximum over $\sigma=0.25,0.5,1$ and over each metric group.
+The $1\%$ bulk test covers positive peak, negative peak magnitude,
+pressure range and $\int p^2\,d\tau$. For linear segments the
+last quantity sums $\Delta\tau(p_j^2+p_jp_{j+1}+p_{j+1}^2)/3$.
+The $5\%$ front test covers $\max|dp/d\tau|$ and pressure range
+divided by the steepest positive slope. This equivalent width is a
+slope diagnostic. It does not measure physical shock thickness.
+
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
+\begin{tabular}{lrrr}
+Case & Coarse to fine nodes & Bulk gap & Front gap\\
+Undertrack, $\nu=10^{-4}$ & 16,385 to 32,769 & 1.403\% & 65.303\%\\
+Undertrack, $\nu=10^{-3}$ & 16,385 to 32,769 & 0.992\% & 12.775\%\\
+Undertrack, $\nu=10^{-3}$ & 32,769 to 65,537 & 0.518\% & 6.839\%\\
+$\pm30^\circ$, $\nu=10^{-3}$ & 32,769 to 65,537 & 0.463\% & 6.782\%\\
+D32, $\nu=10^{-3}$ & 32,769 to 65,537 & 0.570\% & Not assessed\\
+D21, $\nu=10^{-3}$ & 32,769 to 65,537 & 0.463\% & Not assessed\\
+\end{tabular}\par\captionof{table}{Largest relative changes over the propagated output planes.}\end{minipage}\end{center}
+
+Use 16,385 nodes for screening and the results on 65,537 nodes for the
+baseline and finalist bulk comparisons. With $h=10/65{,}536$ and the
+adaptive 0.8 bound, the largest accepted undertrack baseline step was
+$8.79\times10^{-6}$. The finalist checks covered bulk quantities only. No front is qualified.
+The two offtrack inputs coincide.
+
+At 32,769 nodes, the initial undertrack bulk gap against the knot
+interpolant was $0.251\%$. For the low viscosity case the
+final plane bulk gap alone is $0.818\%$, concealing the failure at
+$\sigma=0.25$. Its unresolved status is an expected diagnostic,
+excluded from the mandatory failure count and engineering comparisons.
+At 32,769 nodes the initial $\nu_{\rm num}/\nu$ is 0.214 at baseline
+and 2.136 at low viscosity. Even at $\sigma=1$ the latter is 1.212,
+so numerical smoothing can dominate the intended loss.
+
+\subsection{Boundary sensitivity}
+Holding $h$ fixed, extend $[-3,7]$ to $[-4.25,8.25]$ and compare
+aligned samples. For the original undertrack signature at both
+viscosities (32,769 versus 40,961 nodes), common grid waveform and
+metric differences, outer half unit amplitudes and end face flux
+estimates were zero in double precision at the saved planes.
+For D32 and D21 the aligned comparison used 16,385 versus 20,481
+nodes. The relative maximum differences and the separate fine grid
+edge ratios were zero, below $10^{-3}$. Production roll runs also
+passed the edge amplitude screen. Edge checks alone are weaker than
+repeating a fine grid run on a larger domain. These tests apply only
+to the sampled paths and sources.
+
+\subsection{Additional solver tests}
+We ran 200 periodic cases on grids of 3, 7, 24, 63 and 128 nodes with $\nu$ equal to 0, 0.0001, 0.001 or 0.08. Each combination used one zero state and nine random states in $[-2,2]$. All preserved the sum within $10^{-12}$, respected the initial extrema and satisfied the stability limit. None increased the sampled squared norm beyond roundoff.
+
+Successive grid gaps include initial sampling differences and give
+empirical sensitivity estimates. They cannot bound errors in the
+sparsely sampled CFD tail or validate a ground signature. The planar
+model uses constant effective viscosity and omits atmospheric
+stratification, geometric spreading and ground reflection. Its
+predictions concern pressure along the prescribed model path.
+\par
+\section{Engineering results}
+For a pressure history $p(\tau)$ define the positive peak $P_+=\max p$, trough magnitude $P_-=-\min p$, pressure range $R=P_++P_-$ and squared pressure integral $J=\int p^2\,d\tau$. The first three measure extrema in Pa. The fourth weights the entire history in Pa$^2$\,s. All distances start at the extraction cylinder.
+
+\subsection{Natural attenuation}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
+\begin{tabular}{lrrrrr}
+Roll & Distance (km) & $P_+$ (Pa) & $P_-$ (Pa) & $R$ (Pa) & $J$ (Pa$^2$\,s)\\
+$0^\circ$ & 0 &128.11&79.89&208.00&487.89\\
+&1.296&77.97&61.59&139.56&459.54\\
+&2.593&76.44&55.49&131.93&452.39\\
+&5.186&71.12&47.21&118.34&415.39\\
+$\pm30^\circ$ &0&90.59&121.15&211.74&453.33\\
+&5.186&70.27&47.45&117.71&360.11
+\end{tabular}\par\captionof{table}{Pressure metrics along the original path on 65,537 nodes.}\end{minipage}\end{center}
+
+On 65,537 nodes the original undertrack range fell by 89.67 Pa, or \textbf{43.1\%}. The first quarter of the path accounts for 68.44 Pa of this drop, about 76\% of the total. The largest change there was the 50.14 Pa loss of positive peak. The next quarter reduced the range by only 7.63 Pa. A constant attenuation rate would miss this early change.
+
+The two offtrack cuts have identical source samples. Their 44.4\% range loss brings them within 0.63 Pa of the final undertrack range, yet their final $J$ is 13.3\% lower. Similar extremes can conceal substantial differences in the pressure history.
+
+\subsection{Changing one input at a time}
+The following comparisons use 16,385 nodes and the same final plane. Each row changes one control from the original after enforcing source constraints. These screening values should be compared within this table.
+
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
+\begin{tabular}{lrrrr}
+Control & $P_+$ (Pa) & $P_-$ (Pa) & $R$ (Pa) & $J$ (Pa$^2$\,s)\\
+Original &70.85&46.69&117.55&413.65\\
+Compression $-0.225$ &70.60&47.34&117.94&412.33\\
+Compression $+0.45$ &78.27&45.04&123.31&402.88\\
+Expansion $-0.45$ &71.79&39.08&110.86&417.49\\
+Expansion $+0.45$ &70.08&49.10&119.19&407.85\\
+Spacing $-0.25$ &72.62&49.71&122.33&424.80\\
+Spacing $+0.25$ &75.16&43.91&119.07&403.17\\
+$\nu=0.0015$ &70.30&45.37&115.67&409.33\\
+$\nu=0.002$ &69.86&44.18&114.04&404.95
+\end{tabular}\par\captionof{table}{Sensitivity at 5.186 km on 16,385 nodes with one control varied at a time.}\end{minipage}\end{center}
+
+Weakening the aft expansion gave the largest range reduction. Stronger compression raised the peak even as $J$ fell. Narrower spacing raised both magnitudes. Wider spacing softened the trough, but the positive peak rose enough to increase the range. The compression setting $-0.45$ alone failed the source constraints.
+
+Doubling viscosity reduced all four metrics. On 32,769 nodes it reduced range by 3.08\% to 114.43 Pa against the original on that grid. Its largest bulk refinement change was 0.772\%. The intermediate viscosity remains exploratory. Both finalists retain $\nu=0.001$.
+
+
+\subsection{Constrained source design}
+The objective is minimum $R$ at 5.186 km. Insert zero crossings into the original interpolant. Multiply knots of each sign by $1+g_\pm\exp[-(\xi-\xi_\pm)^2/(2w^2)]$, where $\xi_\pm$ are the original extrema and $w=0.13$ (19.6 ms). A monotone map, linear between anchors, changes the spacing of the original extrema by a factor $1+2q$ while fixing the outer anchors.
+
+\textbf{Feasibility.} For unsigned areas $A,B$ of the modified lobes and squared integrals $E_+,E_-$, choose positive factors $a,b$ so that
+\[
+ aA-bB=M_0,\qquad a^2 E_+ + b^2 E_-=E_0 .
+\]
+Here $M_0$ and $E_0$ are the original signed and squared integrals in scaled units. Translate the knots to restore the centroid of $u^2$. The continuous targets in physical units are 1.91887 Pa\,s, 487.886 Pa$^2$\,s, 0.10578 s for the centroid and 0.49714 s for padded duration. These constraints prevent a design from winning by simply scaling down the source.
+
+Continuous errors must stay within $10^{-10}$ of the corresponding scales, using unsigned area for signed error and duration for centroid error. Limit translation to 18.1 ms and change in root mean square duration to 15\%. Cap each initial peak magnitude at 125\% of its original and retain at least 85\% of the initial range. Both integral checks on sampled inputs must agree within 0.5\%.
+
+A narrower initial range alone does not establish mitigation. On the continuous source, D32 starts at 189.89 Pa versus 208.03 Pa for the original. Both have the same initial $J$. The small difference between 208.03 Pa and the sampled 208.00 Pa comes from the grid missing the exact extrema.
+
+\textbf{Search.} Choose each gain from $\{0,\pm0.225,\pm0.45\}$ and $q$ from $\{0,\pm0.25\}$. Of 75 designs, 52 passed. Rankings on 4,097 and 8,193 nodes had Spearman correlation 0.9916 and the same six leaders. Those six and the original advanced to 16,385 nodes. The best two modified signatures advanced to 32,769 and 65,537 nodes. Their controls $(g_+,g_-,q)$ were $(0,-0.45,0)$ for D32 and $(-0.225,-0.225,0.25)$ for D21.
+
+\subsection{Final pressure at 5.186 km}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
+\begin{tabular}{lrrrrr}
+Metric & Original & D32 & D21 & D32 change & D21 change\\
+$P_+$ (Pa) &71.124&72.018&69.556&$+1.26\%$&$-2.21\%$\\
+$P_-$ (Pa) &47.212&39.710&42.573&$-15.89\%$&$-9.82\%$\\
+$R$ (Pa) &118.336&111.728&112.129&$-5.584\%$&$-5.245\%$\\
+$J$ (Pa$^2$\,s) &415.391&419.249&404.890&$+0.93\%$&$-2.53\%$
+\end{tabular}\par\captionof{table}{Finalist metrics and changes relative to the propagated original on 65,537 nodes.}\end{minipage}\end{center}
+
+All changes use the propagated original as the denominator. D32 reduces the trough magnitude by 7.502 Pa while raising the positive peak by 0.894 Pa. Its net gain of 6.608 Pa is \textbf{5.584\% of 118.336 Pa}. The natural loss of 43.1\% uses the initial 208.00 Pa instead. Adding the two percentages would mix different reference pressures.
+
+\textbf{Qualification.} Across all propagated planes, the largest absolute change divided by the finer value among the four metrics was 0.518\% for the original, 0.570\% for D32 and 0.463\% for D21. All met the 1\% criterion. Enlarging the domain to $[-4.25,8.25]$ at the 16,385 node spacing and checking the fine grid edges gave normalized differences below $10^{-3}$.
+\subsection{Interpretation of the pressure histories}
+\begin{center}\setlength{\unitlength}{1pt}\footnotesize
+\begin{picture}(450,147)
+\put(85,136){\makebox(0,0){\bfseries Original}}
+\linethickness{0.3pt}
+\put(27,28){\line(0,1){100}}
+\put(27,68){\line(1,0){117}}
+\put(24,30){\makebox(0,0)[r]{$-50$}}
+\put(24,68){\makebox(0,0)[r]{$0$}}
+\put(24,105){\makebox(0,0)[r]{$50$}}
+\put(40,20){\makebox(0,0){0}}
+\put(92,20){\makebox(0,0){200}}
+\put(144,20){\makebox(0,0){400}}
+\linethickness{0.9pt}\polyline(27.00,68.00)(33.39,68.01)(33.67,68.17)(33.82,68.71)(34.10,76.80)(34.50,116.13)(34.65,120.26)(34.91,121.34)(37.10,119.19)(37.85,119.02)(39.17,119.44)(39.78,119.41)(40.55,118.92)(41.48,117.82)(71.45,69.74)(87.03,45.21)(88.44,43.35)(89.42,42.58)(90.15,42.57)(91.78,43.47)(92.33,43.36)(92.93,42.91)(94.38,41.09)(100.07,32.62)(100.31,32.65)(100.50,33.05)(100.80,35.08)(101.77,51.49)(102.09,53.17)(102.62,53.97)(124.96,66.02)(128.04,67.46)(131.27,67.97)(144.00,68.00)
+\put(235,136){\makebox(0,0){\bfseries D32}}
+\linethickness{0.3pt}
+\put(177,28){\line(0,1){100}}
+\put(177,68){\line(1,0){117}}
+\put(174,30){\makebox(0,0)[r]{$-50$}}
+\put(174,68){\makebox(0,0)[r]{$0$}}
+\put(174,105){\makebox(0,0)[r]{$50$}}
+\put(190,20){\makebox(0,0){0}}
+\put(242,20){\makebox(0,0){200}}
+\put(294,20){\makebox(0,0){400}}
+\linethickness{0.9pt}\polyline(177.00,68.00)(183.31,68.01)(183.59,68.17)(183.74,68.73)(184.01,76.89)(184.40,116.65)(184.55,120.91)(184.81,122.01)(186.20,120.57)(186.97,120.07)(187.63,120.02)(188.99,120.44)(189.70,120.27)(191.54,118.21)(234.69,48.78)(238.18,43.39)(239.65,41.82)(240.40,41.85)(241.91,43.69)(242.75,43.84)(243.85,42.84)(246.89,38.76)(247.45,38.29)(247.87,38.26)(248.27,38.77)(248.63,39.93)(249.93,47.36)(250.76,49.11)(253.41,50.26)(254.97,51.20)(276.61,66.39)(278.67,67.47)(280.71,67.92)(294.00,68.00)
+\put(385,136){\makebox(0,0){\bfseries D21}}
+\linethickness{0.3pt}
+\put(327,28){\line(0,1){100}}
+\put(327,68){\line(1,0){117}}
+\put(324,30){\makebox(0,0)[r]{$-50$}}
+\put(324,68){\makebox(0,0)[r]{$0$}}
+\put(324,105){\makebox(0,0)[r]{$50$}}
+\put(340,20){\makebox(0,0){0}}
+\put(392,20){\makebox(0,0){200}}
+\put(444,20){\makebox(0,0){400}}
+\linethickness{0.9pt}\polyline(327.00,68.00)(333.15,68.01)(333.43,68.17)(333.59,68.73)(333.87,76.69)(334.27,115.08)(334.43,119.16)(334.68,120.17)(337.03,117.76)(337.80,117.68)(339.13,118.46)(339.76,118.53)(340.58,118.02)(341.64,116.74)(376.87,62.93)(389.54,44.32)(390.52,43.38)(391.19,43.45)(391.71,44.37)(392.92,47.95)(393.37,48.44)(393.91,48.36)(395.20,46.97)(402.03,37.40)(403.19,36.11)(403.46,36.11)(403.68,36.43)(404.03,38.16)(405.15,51.61)(405.50,53.04)(406.03,53.77)(431.57,67.35)(434.69,67.96)(444.00,68.00)
+\put(225,5){\makebox(0,0){Retarded time (ms)}}
+\end{picture}
+\captionof{figure}{Pressure in Pa at 5.186 km on identical axes. The fine grid histories show a shallower trough for D32 and a later trough for D21.}\label{waves}
+\end{center}
+D32 redistributes negative pressure. Its initial integrated negative magnitude rises from 3.993 to 4.106 Pa\,s even as its deepest expansion weakens. Since the characteristic speed is $-u$, a weaker negative excursion moves more slowly toward later retarded time. Figure~\ref{waves} shows the final D32 minimum at 222 ms, earlier than the original at 231 ms. D21 reaches its minimum at 244 ms and lowers both peak magnitudes.
+
+For zero endpoint pressure, multiplying the model by $u$ and integrating gives
+\[
+ \frac{d}{d\sigma}\int u^2\,d\xi=-2\nu\int u_\xi^2\,d\xi .
+\]
+The gradient history therefore matters even when sources start with equal $J$. D32 retains more squared pressure than the original. Its lower range comes with a 3.858 Pa$^2$\,s penalty. Rusanov diffusion also removes squared pressure, so the computed loss includes numerical dissipation.
+
+\subsection{What refinement can distinguish}
+Let $\delta_i=|R_{i,65537}-R_{i,32769}|$. A difference between designs $i$ and $j$ counts as resolved only if it exceeds $2(\delta_i+\delta_j)$. This test measures sensitivity to the last grid refinement.
+
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
+\begin{tabular}{lrrrl}
+Comparison & Gap (Pa) & $\delta_i+\delta_j$ (Pa) & Twice sum (Pa) & Resolved\\
+Original and D32 &6.608&0.572&1.145&Yes\\
+Original and D21 &6.207&0.534&1.068&Yes\\
+D21 and D32 &0.401&0.565&1.131&No
+\end{tabular}\par\captionof{table}{Final pressure range differences and the grid refinement test.}\end{minipage}\end{center}
+
+Both gains clear the threshold. The finalist gap falls below one combined allowance. This test gives no confidence interval or guarantee of a global optimum.
+
+\clearpage\subsection{Limits of the comparison}
+Front diagnostics changed by up to 6.839\%, above the 5\% target. Neither gradient nor width is reliable enough to rank designs. Sparse tail samples and the assumed reference pressure add input uncertainty. Effective viscosity lacks an atmospheric calibration. The plane model omits spreading, stratification, wind, turbulence, molecular relaxation and reflection. Mapping source knots to aircraft geometry and predicting ground loudness require further evidence.
+\section{Conclusions}
+The original lost 43.1\% of its range over 5.186 km. Weakening the aft expansion gave the largest additional reduction among individual source changes.
+
+D32 gave the lowest measured range among the refined finalists, an additional 5.584\% reduction against the propagated original. Its higher positive peak and squared pressure integral make it a poor choice when all four metrics must decrease. \textbf{D21 is the preferred design under that requirement.} It reduced the range by 5.245\% and improved the other three metrics. The 0.401 Pa gap does not establish a reliable ordering by range alone.
+Applying the same refinement test to each metric confirms both D32 penalties and all four D21 gains. For example, D21 lowers the positive peak by 1.569 Pa against a threshold of 0.373 Pa. D32 raises it by 0.894 Pa against a threshold of 0.359 Pa.
+\section{Contributions}
+\begin{itemize}
+\item \textbf{Yuvraj Agarwal (25\%)} checked the reported results and evaluated the tradeoffs between pressure metrics for D32 and D21.
+\item \textbf{Aleksandar Bargoz (25\%)} verified the numerical method and checked spatial and propagation step convergence.
+\item \textbf{Sidhant Jha (25\%)} implemented the propagation solver and the computational studies.
+\item \textbf{Dibyansh Choudhury (25\%)} derived the acoustic model and its scaling.
+\end{itemize}
+
+\section{Reproducibility}
+
+\begin{center}
+\href{https://github.com/sidhantjha/sonic-boom-propagation}{\texttt{GitHub / sidhantjha / Sonic Boom Propagation}}
+\end{center}
+The \href{https://github.com/sidhantjha/sonic-boom-propagation/tree/70f4d2cf0a2559e56a12dc11172e156a7dae5e45}{validated code and archived results} are at commit\\
+\texttt{70f4d2cf0a2559e56a12dc11172e156a7dae5e45}.\\
+The report also integrates the \href{https://github.com/sidhantjha/sonic-boom-propagation/tree/e44c0f3ce486fb7e903719c975303e027acd14f1}{model review at \texttt{e44c0f3}} and the \href{https://github.com/sidhantjha/sonic-boom-propagation/tree/9a1af36be95af2ab2e214065ca2a90b5ce17cfac}{report base at \texttt{9a1af36}}.
+
+Use Python 3.11.18 with NumPy 2.4.6, SciPy 1.17.1 and Matplotlib 3.11.2. Run \texttt{python run\_all.py} from the repository root to rebuild missing studies. \href{https://github.com/sidhantjha/sonic-boom-propagation/blob/70f4d2cf0a2559e56a12dc11172e156a7dae5e45/docs/PROJECT.md}{Section K of the project notes} gives commands for the full rebuild and the saved output check.
+
+The solver is in \texttt{src/solver.py}. Data tables and waveform archives are in \texttt{results/tables}.
+
+\textbf{Validation.} The full rebuild and saved output check passed on December 15, 2026 with zero mandatory failures. The rebuild repeated the convergence study, aircraft propagation and design search without cached integrations. The additional tests in \texttt{check\_report.py} also passed. The unresolved front metrics and the $\nu=0.0001$ diagnostic remain excluded.
+
+The source knot comparison now permits an absolute difference of eight times machine epsilon with zero relative tolerance. It accepted roundoff and rejected a $10^{-12}$ perturbation, a missing knot and a swapped pair. Independent integration of the saved fine grid histories reproduced all four pressure metrics at every reported plane.
+\section{Acknowledgments}
+The team used OpenAI Codex to check derivations and references, compare the method with course material, investigate rounding in the validation code, test the solver, and recalculate pressure metrics. The team checked the computed results and assessed the tradeoffs between designs.
+\let\originalbibliography\thebibliography
+\renewcommand{\thebibliography}[1]{\originalbibliography{#1}\setlength{\itemsep}{3pt}\setlength{\parsep}{0pt}}
+\begin{thebibliography}{10}
+\bibitem{model-lm1021}
+NASA Langley Research Center.
+  \href{https://lbpw.larc.nasa.gov/sbpw2/propagation/lm1021/}{\emph{Lockheed
+  Martin 1021 Propagation}}. Second Sonic Boom Prediction Workshop. Case
+  description, cylinder pressure samples and atmospheric profiles.
+\bibitem{model-anderson}
+G. R. Anderson, M. J. Aftosmis and M. Nemec.
+  \href{https://ntrs.nasa.gov/citations/20170011145}{\emph{Cart3D Simulations
+  for the Second AIAA Sonic Boom Prediction Workshop}}. NASA Technical Reports
+  Server, 20170011145, 2017.
+\bibitem{model-pcboom}
+J. B. Lonzaga, J. A. Page, R. S. Downs, S. R. Kaye, M. J. Shumway, A. Loubeau
+  and W. J. Doebler.
+  \href{https://ntrs.nasa.gov/citations/20220007177}{\emph{PCBoom Version 7
+  Technical Reference}}. NASA Technical Memorandum 20220007177, 2022.
+\bibitem{method-ae20}
+A. Goza. \emph{Lecture 20. Finite differences for initial boundary value
+  problems}. AE 370 Aerospace Numerical Methods, University of Illinois Urbana
+  Champaign, Fall 2026.
+\bibitem{method-ae21}
+A. Goza. \emph{Lecture 21. Time stepping the heat equation}. AE 370 Aerospace
+  Numerical Methods, University of Illinois Urbana Champaign, Fall 2026.
+\bibitem{method-rusanov}
+V. V. Rusanov. \href{https://doi.org/10.1016/0041-5553(62)90062-9}{The
+  calculation of the interaction of nonstationary shock waves and obstacles}.
+  \emph{U.S.S.R. Computational Mathematics and Mathematical Physics}, vol. 1,
+  no. 2, pp. 304 to 320, 1962.
+\bibitem{method-ssprk}
+S. Gottlieb and C. W. Shu. Total variation diminishing Runge Kutta schemes.
+  \emph{Mathematics of Computation}, vol. 67, no. 221, pp. 73 to 85, 1998.
+\bibitem{method-ae10}
+A. Goza. \emph{Lecture 10. Initial value problems and one step methods}. AE 370
+  Aerospace Numerical Methods, University of Illinois Urbana Champaign, Fall
+  2026.
+\bibitem{method-ae12}
+A. Goza. \emph{Lecture 12. Absolute stability}. AE 370 Aerospace Numerical
+  Methods, University of Illinois Urbana Champaign, Fall 2026.
+\bibitem{method-ae11}
+A. Goza. \emph{Lecture 11. Multistep methods and truncation error}. AE 370
+  Aerospace Numerical Methods, University of Illinois Urbana Champaign, Fall
+  2026.
+\end{thebibliography}
+\end{document}

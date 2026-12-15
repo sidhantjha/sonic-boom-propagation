@@ -1,4 +1,6 @@
-# Teammate handoff
+# Original teammate handoff
+
+This is a historical record of the work assignments. See the [final report](../report/main.pdf) and [current build instructions](../README.md) for the integrated project.
 
 Clone https://github.com/sidhantjha/sonic-boom-propagation.git and work from the repository root. All project-specific background needed for these tasks is now included here; no file on another teammate's laptop is required.
 

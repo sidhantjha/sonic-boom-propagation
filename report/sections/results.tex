@@ -1,8 +1,9 @@
-\section{Propagation and sensitivity}
+\section{Engineering results}
 For a pressure history $p(\tau)$ define the positive peak $P_+=\max p$, trough magnitude $P_-=-\min p$, pressure range $R=P_++P_-$ and squared pressure integral $J=\int p^2\,d\tau$. The first three measure extrema in Pa. The fourth weights the entire history in Pa$^2$\,s. All distances start at the extraction cylinder.
 
-\heading{Natural attenuation}
-{\centering
+\subsection{Natural attenuation}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
 \begin{tabular}{lrrrrr}
 Roll & Distance (km) & $P_+$ (Pa) & $P_-$ (Pa) & $R$ (Pa) & $J$ (Pa$^2$\,s)\\
 $0^\circ$ & 0 &128.11&79.89&208.00&487.89\\
@@ -11,15 +12,17 @@ $0^\circ$ & 0 &128.11&79.89&208.00&487.89\\
 &5.186&71.12&47.21&118.34&415.39\\
 $\pm30^\circ$ &0&90.59&121.15&211.74&453.33\\
 &5.186&70.27&47.45&117.71&360.11
-\end{tabular}\par}
+\end{tabular}\par\captionof{table}{Pressure metrics along the original path on 65,537 nodes.}\end{minipage}\end{center}
+
 On 65,537 nodes the original undertrack range fell by 89.67 Pa, or \textbf{43.1\%}. The first quarter of the path accounts for 68.44 Pa of this drop, about 76\% of the total. The largest change there was the 50.14 Pa loss of positive peak. The next quarter reduced the range by only 7.63 Pa. A constant attenuation rate would miss this early change.
 
 The two offtrack cuts have identical source samples. Their 44.4\% range loss brings them within 0.63 Pa of the final undertrack range, yet their final $J$ is 13.3\% lower. Similar extremes can conceal substantial differences in the pressure history.
 
-\heading{Changing one input at a time}
+\subsection{Changing one input at a time}
 The following comparisons use 16,385 nodes and the same final plane. Each row changes one control from the original after enforcing source constraints. These screening values should be compared within this table.
 
-{\centering\small
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
 \begin{tabular}{lrrrr}
 Control & $P_+$ (Pa) & $P_-$ (Pa) & $R$ (Pa) & $J$ (Pa$^2$\,s)\\
 Original &70.85&46.69&117.55&413.65\\
@@ -31,14 +34,15 @@ Spacing $-0.25$ &72.62&49.71&122.33&424.80\\
 Spacing $+0.25$ &75.16&43.91&119.07&403.17\\
 $\nu=0.0015$ &70.30&45.37&115.67&409.33\\
 $\nu=0.002$ &69.86&44.18&114.04&404.95
-\end{tabular}\par}
+\end{tabular}\par\captionof{table}{Sensitivity at 5.186 km on 16,385 nodes with one control varied at a time.}\end{minipage}\end{center}
+
 Weakening the aft expansion gave the largest range reduction. Stronger compression raised the peak even as $J$ fell. Narrower spacing raised both magnitudes. Wider spacing softened the trough, but the positive peak rose enough to increase the range. The compression setting $-0.45$ alone failed the source constraints.
 
 Doubling viscosity reduced all four metrics. On 32,769 nodes it reduced range by 3.08\% to 114.43 Pa against the original on that grid. Its largest bulk refinement change was 0.772\%. The intermediate viscosity remains exploratory. Both finalists retain $\nu=0.001$.
 
-\clearpage
-\section{Constrained source design}
-The objective is minimum $R$ at 5.186 km. Insert zero crossings into the original interpolant. Multiply knots of each sign by $1+g_\pm\exp[-(\xi-\xi_\pm)^2/(2w^2)]$, where $\xi_\pm$ are the original extrema and $w=0.13$ (19.6 ms). A monotone linear map on each segment moves the extrema anchors apart by a factor $1+2q$ while retaining the outer anchors.
+
+\subsection{Constrained source design}
+The objective is minimum $R$ at 5.186 km. Insert zero crossings into the original interpolant. Multiply knots of each sign by $1+g_\pm\exp[-(\xi-\xi_\pm)^2/(2w^2)]$, where $\xi_\pm$ are the original extrema and $w=0.13$ (19.6 ms). A monotone map, linear between anchors, changes the spacing of the original extrema by a factor $1+2q$ while fixing the outer anchors.
 
 \textbf{Feasibility.} For unsigned areas $A,B$ of the modified lobes and squared integrals $E_+,E_-$, choose positive factors $a,b$ so that
 \[
@@ -48,17 +52,21 @@ Here $M_0$ and $E_0$ are the original signed and squared integrals in scaled uni
 
 Continuous errors must stay within $10^{-10}$ of the corresponding scales, using unsigned area for signed error and duration for centroid error. Limit translation to 18.1 ms and change in root mean square duration to 15\%. Cap each initial peak magnitude at 125\% of its original and retain at least 85\% of the initial range. Both integral checks on sampled inputs must agree within 0.5\%.
 
+A narrower initial range alone does not establish mitigation. On the continuous source, D32 starts at 189.89 Pa versus 208.03 Pa for the original. Both have the same initial $J$. The small difference between 208.03 Pa and the sampled 208.00 Pa comes from the grid missing the exact extrema.
+
 \textbf{Search.} Choose each gain from $\{0,\pm0.225,\pm0.45\}$ and $q$ from $\{0,\pm0.25\}$. Of 75 designs, 52 passed. Rankings on 4,097 and 8,193 nodes had Spearman correlation 0.9916 and the same six leaders. Those six and the original advanced to 16,385 nodes. The best two modified signatures advanced to 32,769 and 65,537 nodes. Their controls $(g_+,g_-,q)$ were $(0,-0.45,0)$ for D32 and $(-0.225,-0.225,0.25)$ for D21.
 
-\heading{Final pressure at 5.186 km}
-{\centering
+\subsection{Final pressure at 5.186 km}
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
 \begin{tabular}{lrrrrr}
 Metric & Original & D32 & D21 & D32 change & D21 change\\
 $P_+$ (Pa) &71.124&72.018&69.556&$+1.26\%$&$-2.21\%$\\
 $P_-$ (Pa) &47.212&39.710&42.573&$-15.89\%$&$-9.82\%$\\
 $R$ (Pa) &118.336&111.728&112.129&$-5.584\%$&$-5.245\%$\\
 $J$ (Pa$^2$\,s) &415.391&419.249&404.890&$+0.93\%$&$-2.53\%$
-\end{tabular}\par}
+\end{tabular}\par\captionof{table}{Finalist metrics and changes relative to the propagated original on 65,537 nodes.}\end{minipage}\end{center}
+
 All changes use the propagated original as the denominator. D32 reduces the trough magnitude by 7.502 Pa while raising the positive peak by 0.894 Pa. Its net gain of 6.608 Pa is \textbf{5.584\% of 118.336 Pa}. The natural loss of 43.1\% uses the initial 208.00 Pa instead. Adding the two percentages would mix different reference pressures.
 
 \textbf{Qualification.} Across all propagated planes, the largest absolute change divided by the finer value among the four metrics was 0.518\% for the original, 0.570\% for D32 and 0.463\% for D21. All met the 1\% criterion. Enlarging the domain to $[-4.25,8.25]$ at the 16,385 node spacing and checking the fine grid edges gave normalized differences below $10^{-3}$.

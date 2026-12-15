@@ -1,10 +1,24 @@
-\heading{Contributions}
-The shares are confirmed. Each member still needs to verify the proposed role.
+\section{Contributions}
+\begin{itemize}
+\item \textbf{Yuvraj Agarwal (25\%)} checked the reported results and evaluated the tradeoffs between pressure metrics for D32 and D21.
+\item \textbf{Aleksandar Bargoz (25\%)} verified the numerical method and checked spatial and propagation step convergence.
+\item \textbf{Sidhant Jha (25\%)} implemented the propagation solver and the computational studies.
+\item \textbf{Dibyansh Choudhury (25\%)} derived the acoustic model and its scaling.
+\end{itemize}
 
-{\small
-\begin{tabular}{@{}llp{3.7in}@{}}
-Sidhant Jha & 25\% & Formulate the acoustic model and convert NASA data.\\
-Yuvraj Agarwal & 25\% & Derive the stability limit and implement the solver.\\
-Dibyansh Choudhary & 25\% & Test exact solutions, convergence and domain size.\\
-Aleksandar Bargoz & 25\% & Evaluate source constraints, sensitivity and finalist tradeoffs.
-\end{tabular}\par}
+\section{Reproducibility}
+
+\begin{center}
+\href{https://github.com/sidhantjha/sonic-boom-propagation}{\texttt{GitHub / sidhantjha / Sonic Boom Propagation}}
+\end{center}
+The \href{https://github.com/sidhantjha/sonic-boom-propagation/tree/70f4d2cf0a2559e56a12dc11172e156a7dae5e45}{validated code and archived results} are at commit\\
+\texttt{70f4d2cf0a2559e56a12dc11172e156a7dae5e45}.\\
+The report also integrates the \href{https://github.com/sidhantjha/sonic-boom-propagation/tree/e44c0f3ce486fb7e903719c975303e027acd14f1}{model review at \texttt{e44c0f3}} and the \href{https://github.com/sidhantjha/sonic-boom-propagation/tree/9a1af36be95af2ab2e214065ca2a90b5ce17cfac}{report base at \texttt{9a1af36}}.
+
+Use Python 3.11.18 with NumPy 2.4.6, SciPy 1.17.1 and Matplotlib 3.11.2. Run \texttt{python run\_all.py} from the repository root to rebuild missing studies. \href{https://github.com/sidhantjha/sonic-boom-propagation/blob/70f4d2cf0a2559e56a12dc11172e156a7dae5e45/docs/PROJECT.md}{Section K of the project notes} gives commands for the full rebuild and the saved output check.
+
+The solver is in \texttt{src/solver.py}. Data tables and waveform archives are in \texttt{results/tables}.
+
+\textbf{Validation.} The full rebuild and saved output check passed on December 15, 2026 with zero mandatory failures. The rebuild repeated the convergence study, aircraft propagation and design search without cached integrations. The additional tests in \texttt{check\_report.py} also passed. The unresolved front metrics and the $\nu=0.0001$ diagnostic remain excluded.
+
+The source knot comparison now permits an absolute difference of eight times machine epsilon with zero relative tolerance. It accepted roundoff and rejected a $10^{-12}$ perturbation, a missing knot and a swapped pair. Independent integration of the saved fine grid histories reproduced all four pressure metrics at every reported plane.

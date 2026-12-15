@@ -1,11 +1,5 @@
 \section{Numerical method}\label{sec:method}
-The marching variable is distance $\sigma$ and the grid coordinate is
-retarded time $\xi$. With $f(u)=-u^2/2$, the characteristic speed
-$f'(u)=-u$ sends positive pressure toward smaller $\xi$. Thus the two
-sides of a rising transition approach one another. To track the pressure
-range through this steepening, the solver uses a shared conservative flux
-and controls oscillations with dissipation. The price is a tendency toward
-broader fronts, which motivates a separate resolution test for slopes.
+The characteristic speed $-u$ brings the sides of a rising pressure transition together. We use a conservative flux with dissipation to control oscillations. This choice broadens fronts, so we test pressure extrema and slopes separately.
 
 \subsection{From the balance law to a nodal update}
 Following the method of lines in Lectures 20 and 21~\cite{method-ae20,method-ae21},
@@ -18,7 +12,7 @@ outgoing flux divided by $h$ for the rate of change of the cell average.
 Represent that average by the midpoint value (an $O(h^2)$ difference
 for smooth data). With constant left and right states, use a Rusanov
 flux~\cite{method-rusanov} with one global speed $a$ per stage and a
-centered secant for the diffusive flux:
+centered secant for the diffusive flux.
 \begin{align}
  G_{j+1/2}(U;a)&=-\tfrac14(U_j^2+U_{j+1}^2)
  -\left(\tfrac a2+\tfrac{\nu}{h}\right)(U_{j+1}-U_j),\\
@@ -27,17 +21,14 @@ centered secant for the diffusive flux:
  +\left(\nu+\frac{ah}{2}\right)
  \frac{U_{j+1}-2U_j+U_{j-1}}{h^2}.\label{eq:method-space}
 \end{align}
-The speed bounds $|f'|$ between adjacent states. The default is
-$a=\max_j|U_j|$. Equal states give exactly $f(U_j)$ and adjacent
-updates use the same face value with opposite signs. No nonlinear
-interface solve is needed.
+The stage maximum $a=\max_j|U_j|$ bounds $|f'|$. Each internal face enters adjacent updates with opposite signs.
 
 \subsection{Marching and stability}
 Write $k=\sigma_{n+1}-\sigma_n$. Let $B_s$ set both endpoints to
 the prescribed traces at $s$, leaving the interior unchanged. For
 LM1021 these traces vanish. Periodic tests wrap the flux indices,
 omit the repeated endpoint and take $B_s$ as the identity. The two
-strong stability preserving Runge--Kutta stages~\cite{method-ssprk} are
+strong stability preserving Runge Kutta stages~\cite{method-ssprk} are
 \begin{align}
  V &= B_{\sigma_{n+1}}\bigl[U^n+kL(U^n;a_n)\bigr],\\
  U^{n+1}&=B_{\sigma_{n+1}}\bigl[\tfrac12 U^n+
@@ -47,17 +38,13 @@ The second residual sees the new traces. Applying $B$ again prevents
 the average from mixing old and new endpoint values.
 
 With the endpoint traces substituted into the interior equations,
-write $U'=F(\sigma,U)$. Unlike the linear heat equation, the first
-and last interior equations depend on the traces through nonlinear
-fluxes. Eliminating $V$ from the final average gives Heun's method
+write $U'=F(\sigma,U)$. Eliminating $V$ from the final average gives Heun's method
 from Lecture 10~\cite{method-ae10}. With $F_n=F(\sigma_n,U^n)$,
 \[
  U^{n+1}=U^n+\tfrac{k}{2}\bigl[F_n+
  F(\sigma_n+k,U^n+kF_n)\bigr].
 \]
-The second slope is evaluated at the predicted state.
-The two Euler updates in the original form make the stability
-restriction easier to derive.
+
 
 For the forward Euler update, freeze $a$ at its stage value and write $H_j=U_j+kL_j$, $C=ak/h$,
 $r=\nu k/h^2$. Differentiation of~\eqref{eq:method-space} gives
@@ -77,11 +64,11 @@ The implementation reserves a margin by requiring
  k\left(\frac{a}{h}+\frac{2\nu}{h^2}\right)\le0.8 .
 \]
 
-\paragraph{Absolute stability.}
+\subsection{Absolute stability}
 For a complementary check, freeze the speed and linearize the
 interior equations at one stage. Let $J$ be the Jacobian with $a$
 held fixed and $d=a/h+2\nu/h^2$. Each column $j$ has diagonal
-$-d$ and at most two off-diagonal entries
+$-d$ and at most two off diagonal entries
 $d/2\pm f'(U_j)/(2h)$. These are nonnegative and sum to at most $d$
 because a prescribed endpoint removes a row. Thus for $kd\le1$,
 $I+kJ$ has nonnegative entries and column sums at most one.
@@ -97,7 +84,7 @@ This places the frozen modes inside Heun's stability region.
 The stage bound above handles the changing speeds and boundary
 data in the actual nonlinear calculation.
 
-\subsection{Consistency and cost}
+\subsection{Consistency and accuracy}
 Taylor expansion of the centered differences about $\xi_j$ yields
 \[
  L_j-u_\sigma=\underbrace{\tfrac12 ah}_{\nu_{\rm num}}u_{\xi\xi}
@@ -110,25 +97,25 @@ Its ratio to $\nu$ measures smoothing in smooth regions and varies
 with the stage maximum. This expansion cannot predict the thickness
 of an unresolved front.
 
-For a smooth fixed-grid operator, expanding the second residual gives
+For a smooth fixed grid operator, expanding the second residual gives
 $F(\sigma+k,U+kF)=F+k(F_\sigma+F_U F)+O(k^2)$.
 The averaged step therefore agrees with the exact expansion through
 $k^2 U''/2$. Here $F_U$ is the Jacobian of the spatial residual.
 Let $\Phi_k$ denote the Heun update starting from exact semidiscrete
 data. In Lecture 11's convention~\cite{method-ae11}, the truncation
-error is the one-step defect divided by the step size,
+error is the one step defect divided by the step size,
 \[
  \tau_n=\frac{U(\sigma_n+k)-\Phi_k(\sigma_n,U(\sigma_n))}{k}
        =\frac{O(k^3)}{k}=O(k^2).
 \]
-Stable accumulation over fixed distance gives second-order global
+Stable accumulation over fixed distance gives second order global
 accuracy in $k$. The expected smooth error is consequently
-$O(h+k^2)$, subject to stability and compatible traces. The fixed-speed
+$O(h+k^2)$, subject to stability and compatible traces. The fixed speed
 test isolates this rate without switches in the maximizing node.
 
-\paragraph{Algorithm.}
-The implementation in \texttt{src/solver.py} advances the arrays directly.
-\begin{enumerate}
+\subsection{Algorithm and computational work}
+The code in \texttt{src/solver.py} implements both stages without an external integrator.
+\begin{enumerate}\setlength{\itemsep}{0pt}\setlength{\parskip}{1pt}
 \item Sample the padded, piecewise linear source on the uniform grid.
 Check initial endpoint compatibility and sort the distinct output planes,
 including the final plane.
@@ -141,11 +128,4 @@ bound), check stability again and complete the step. Reject nonfinite
 states. Record the step extrema and maximum stability number.
 \item Save the state at the plane and repeat for the remaining planes.
 \end{enumerate}
-For $M$ steps and $P$ saved planes, the two residual evaluations
-per step each take $O(N)$ operations. This gives $O(MN)$ marching work,
-$O(N)$ working storage and $O(PN)$ output storage. At fixed distance,
-halving $h$ costs roughly four times as much in the advection limit
-and eight times as much in the diffusion limit. For example, the
-under-track baseline required 30,355 and 114,415 steps at 32,769 and
-65,537 nodes. This cost favors screening many designs on coarser grids
-and repeating only shortlisted comparisons at production resolution.
+For $M$ steps and $P$ output planes, work scales as $O(MN)$, working storage as $O(N)$ and output storage as $O(PN)$. Halving $h$ costs roughly four times as much under the advection limit and eight times as much under the diffusion limit. The baseline required 30,355 and 114,415 steps on 32,769 and 65,537 nodes. This cost motivates screening on coarser grids.

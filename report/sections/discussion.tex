@@ -1,5 +1,4 @@
-\clearpage
-\section{What determines the preferred design}
+\subsection{Interpretation of the pressure histories}
 \begin{center}\setlength{\unitlength}{1pt}\footnotesize
 \begin{picture}(450,147)
 \put(85,136){\makebox(0,0){\bfseries Original}}
@@ -47,17 +46,19 @@ For zero endpoint pressure, multiplying the model by $u$ and integrating gives
 \]
 The gradient history therefore matters even when sources start with equal $J$. D32 retains more squared pressure than the original. Its lower range comes with a 3.858 Pa$^2$\,s penalty. Rusanov diffusion also removes squared pressure, so the computed loss includes numerical dissipation.
 
-\heading{What refinement can distinguish}
+\subsection{What refinement can distinguish}
 Let $\delta_i=|R_{i,65537}-R_{i,32769}|$. A difference between designs $i$ and $j$ counts as resolved only if it exceeds $2(\delta_i+\delta_j)$. This test measures sensitivity to the last grid refinement.
 
-{\centering\small
+
+\begin{center}\begin{minipage}{\linewidth}\centering\small
 \begin{tabular}{lrrrl}
 Comparison & Gap (Pa) & $\delta_i+\delta_j$ (Pa) & Twice sum (Pa) & Resolved\\
 Original and D32 &6.608&0.572&1.145&Yes\\
 Original and D21 &6.207&0.534&1.068&Yes\\
 D21 and D32 &0.401&0.565&1.131&No
-\end{tabular}\par}
-Both improvements exceed the thresholds. The finalist gap falls below even one combined allowance. This is a grid sensitivity check. It gives no statistical confidence interval or guarantee of a global optimum.
+\end{tabular}\par\captionof{table}{Final pressure range differences and the grid refinement test.}\end{minipage}\end{center}
 
-\heading{Limits of the comparison}
-The original undertrack front diagnostics changed by up to 6.839\%, above the 5\% target. Gradient and width estimates remain qualitative. At $\nu=0.0001$ even the bulk change reached 1.403\% in the resolution study. Sparse tail samples and the assumed reference pressure add input uncertainty. Effective viscosity lacks an atmospheric calibration. The plane model omits spreading, stratification, wind, turbulence, molecular relaxation and reflection. Mapping source knots to aircraft geometry and predicting ground loudness require further evidence.
+Both gains clear the threshold. The finalist gap falls below one combined allowance. This test gives no confidence interval or guarantee of a global optimum.
+
+\clearpage\subsection{Limits of the comparison}
+Front diagnostics changed by up to 6.839\%, above the 5\% target. Neither gradient nor width is reliable enough to rank designs. Sparse tail samples and the assumed reference pressure add input uncertainty. Effective viscosity lacks an atmospheric calibration. The plane model omits spreading, stratification, wind, turbulence, molecular relaxation and reflection. Mapping source knots to aircraft geometry and predicting ground loudness require further evidence.
